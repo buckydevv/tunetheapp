@@ -299,16 +299,6 @@ img {
   height: 8px;
   border-radius: 50%;
   background: var(--pink);
-  animation: pulse 1.6s var(--ease) infinite;
-}
-@keyframes pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--pink) 60%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in oklab, var(--pink) 0%, transparent);
-  }
 }
 .code {
   display: flex;
