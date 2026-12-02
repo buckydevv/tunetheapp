@@ -3410,3 +3410,14 @@
   outline: 2px solid var(--tf-pink);
   outline-offset: 2px;
 }
+
+/* Covers the film for a moment while it draws each scene once (see warm() in film.js). */
+.tf-warm {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  opacity: 0.99;
+  background:
+    radial-gradient(60% 60% at 50% 45%, rgb(123 47 247 / 0.35), transparent 70%),
+    #05040b;
+}

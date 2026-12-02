@@ -903,7 +903,8 @@ function render(T) {
   const cx = (tx + (W * s) / 2) * introS * outS + (W / 2) * (1 - introS * outS);
   const cy = (ty + (H * s) / 2) * introS * outS + (H / 2) * (1 - introS * outS) - out * 150;
   E.cam.style.transform = `translate(${(cx - (W * S) / 2).toFixed(2)}px, ${(cy - (H * S) / 2).toFixed(2)}px) scale(${S.toFixed(4)})`;
-  E.app.style.opacity = String(appIn);
+  // Never fully transparent: Chrome then draws the app ahead of time, not all at once as it fades in.
+  E.app.style.opacity = String(Math.max(appIn, 0.002));
   E.app.style.borderRadius = out > 0 ? `${(out * 18).toFixed(1)}px` : "0px";
   E.app.style.boxShadow = out > 0 ? `0 ${(out * 60).toFixed(0)}px ${(out * 120).toFixed(0)}px -20px rgb(0 0 0 / ${(out * 0.8).toFixed(2)}), 0 0 0 ${out.toFixed(2)}px rgb(242 236 255 / 0.12)` : "none";
 
@@ -1490,8 +1491,42 @@ function mount(root) {
     }
     render(T);
   };
+  // The first time it comes on screen, show every scene for one frame behind a cover that looks like
+  // the opening frame. Chrome then draws each scene before it's needed, rather than stalling when it first appears.
+  let warmed = false;
+  let warming = false;
+  let inView = false;
+  let ready = false; // measured, once the fonts have loaded
+  const WARM_AT = [7, 20, 33, 44, 55, 62, 70, 78, 82, 88, 95, 100, 103, 108];
+  const warm = () => {
+    if (!ready) return; // start() warms up once it has measured
+    warmed = warming = true;
+    const cover = document.createElement("div");
+    cover.className = "tf-warm";
+    E.tf.appendChild(cover);
+    let i = 0;
+    const step = () => {
+      if (i < WARM_AT.length) {
+        try {
+          seek(WARM_AT[i++]);
+        } catch {
+          i = WARM_AT.length; // never leave the cover up
+        }
+        requestAnimationFrame(step);
+        return;
+      }
+      seek(0);
+      requestAnimationFrame(() => {
+        cover.remove();
+        warming = false;
+        if (inView && !userPaused) play();
+      });
+    };
+    requestAnimationFrame(step);
+  };
   const play = () => {
     if (playing) return;
+    if (warming) return;
     if (T >= END) T = 0;
     playing = true;
     last = performance.now();
@@ -1587,8 +1622,12 @@ function mount(root) {
 
   const io = new IntersectionObserver(
     ([entry]) => {
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
-        if (!userPaused && !reduce) play();
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.45;
+      if (inView) {
+        if (!userPaused && !reduce) {
+          if (warmed) play();
+          else warm();
+        }
       } else pause();
     },
     { threshold: [0, 0.45] },
@@ -1617,6 +1656,8 @@ function mount(root) {
   const start = () => {
     measure();
     seek(reduce ? 14.8 : 0);
+    ready = true;
+    if (inView && !userPaused && !reduce && !warmed) warm();
   };
   if (document.fonts?.ready) document.fonts.ready.then(start);
   else start();
