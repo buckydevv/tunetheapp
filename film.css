@@ -12,6 +12,8 @@
   --tf-display: "Unbounded", "Segoe UI Variable Display", system-ui, sans-serif;
   --tf-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   position: relative;
+  /* Small enough that the whole player, controls included, fits on screen. */
+  max-width: min(100%, 880px, (100svh - 210px) * 1.6);
   margin: 56px auto 0;
 }
 .tf-shell::before {

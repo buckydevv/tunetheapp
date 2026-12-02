@@ -904,7 +904,6 @@ function render(T) {
   const cy = (ty + (H * s) / 2) * introS * outS + (H / 2) * (1 - introS * outS) - out * 150;
   E.cam.style.transform = `translate(${(cx - (W * S) / 2).toFixed(2)}px, ${(cy - (H * S) / 2).toFixed(2)}px) scale(${S.toFixed(4)})`;
   E.app.style.opacity = String(appIn);
-  E.app.style.filter = appIn < 1 ? `blur(${((1 - appIn) * 10).toFixed(1)}px)` : "none";
   E.app.style.borderRadius = out > 0 ? `${(out * 18).toFixed(1)}px` : "0px";
   E.app.style.boxShadow = out > 0 ? `0 ${(out * 60).toFixed(0)}px ${(out * 120).toFixed(0)}px -20px rgb(0 0 0 / ${(out * 0.8).toFixed(2)}), 0 0 0 ${out.toFixed(2)}px rgb(242 236 255 / 0.12)` : "none";
 
