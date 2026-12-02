@@ -139,13 +139,13 @@ img {
   padding: 72px 0 40px;
   text-align: center;
 }
-.hero h1 {
+.hero > h1 {
   margin: 0 auto;
   max-width: 900px;
   font: 800 clamp(40px, 7.4vw, 88px) / 1 var(--display);
   letter-spacing: -0.045em;
 }
-.hero h1 em {
+.hero > h1 em {
   font-style: normal;
   color: var(--pink);
   white-space: nowrap;
