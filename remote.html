@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#07060f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/img/favicon.png" />
+    <link rel="apple-touch-icon" href="/img/icon.png" />
+    <title>Tune! on your phone</title>
+    <style>
+      :root {
+        --void: #07060f;
+        --midnight: #0e1030;
+        --violet: #7b2ff7;
+        --pink: #ff2e88;
+        --cyan: #22e4ff;
+        --text: #f2ecff;
+        --muted: #a99fcc;
+        --line: rgba(242, 236, 255, 0.1);
+        --tint: #7b2ff7;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--void);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        overscroll-behavior: none;
+      }
+      body {
+        min-height: 100dvh;
+        background:
+          radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--tint) 45%, transparent), transparent 70%),
+          var(--void);
+        transition: background 0.6s;
+      }
+      main {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: max(18px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+        display: grid;
+        gap: 18px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3dffa8;
+        display: inline-block;
+        margin-right: 6px;
+      }
+      .off .dot {
+        background: #ff5d73;
+        box-shadow: none;
+      }
+      .status {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .cover {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 22px;
+        overflow: hidden;
+        background: linear-gradient(140deg, var(--pink), var(--violet));
+        box-shadow: 0 30px 60px -24px #000;
+      }
+      .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .cover .none {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 64px;
+        font-weight: 900;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .titles {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+      }
+      .titles h1 {
+        margin: 0;
+        font-size: 22px;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .titles p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .bar {
+        position: relative;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        touch-action: none;
+      }
+      .track {
+        width: 100%;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        width: 0;
+        background: var(--text);
+        border-radius: 3px;
+      }
+      .times {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        margin-top: -6px;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 4px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+      .ctl {
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+      }
+      .ctl:active {
+        background: var(--line);
+      }
+      .small {
+        width: 44px;
+        height: 44px;
+        color: var(--muted);
+      }
+      .small.on {
+        color: var(--cyan);
+      }
+      .play {
+        width: 76px;
+        height: 76px;
+        background: var(--text);
+        color: var(--void);
+        box-shadow: 0 12px 28px -14px #000;
+      }
+      .play:active {
+        transform: scale(0.95);
+        background: var(--text);
+      }
+      svg {
+        width: 26px;
+        height: 26px;
+      }
+      .play svg {
+        width: 32px;
+        height: 32px;
+      }
+      .small svg {
+        width: 20px;
+        height: 20px;
+      }
+      .vol {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+      }
+      .vol svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+      input[type="range"] {
+        flex: 1;
+        accent-color: var(--text);
+        height: 28px;
+      }
+      .lyric {
+        min-height: 64px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+      }
+      .lyric .now {
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.3;
+      }
+      .lyric .next {
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      h2 {
+        margin: 6px 0 0;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 2px;
+      }
+      li button {
+        width: 100%;
+        display: grid;
+        gap: 2px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        text-align: left;
+      }
+      li button:active {
+        background: var(--line);
+      }
+      li b {
+        font-size: 15px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      li span {
+        font-size: 13px;
+        color: var(--muted);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .note {
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(255, 46, 136, 0.12);
+        color: #ff9cc6;
+        font-size: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .ask {
+        display: grid;
+        gap: 12px;
+        margin-top: 24px;
+        text-align: center;
+      }
+      .ask h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+      .ask p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .ask input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        font: 700 22px ui-monospace, Menlo, Consolas, monospace;
+        letter-spacing: 0.12em;
+        text-align: center;
+      }
+      .ask button {
+        padding: 14px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(120deg, var(--pink), var(--violet));
+        color: #fff;
+        font: 700 16px system-ui, sans-serif;
+      }
+      .asking > :not(header):not(.ask) {
+        display: none !important;
+      }
+      .locked .controls,
+      .locked .bar {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+      /* ── Two views: playing on this phone, or controlling the PC ── */
+      .modes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .modes button {
+        padding: 9px 0;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .modes button.on {
+        background: var(--text);
+        color: var(--void);
+      }
+      body[data-mode="here"] #app > :not(header):not(.modes):not(.note):not(.ask):not(#here) {
+        display: none !important;
+      }
+      body[data-mode="pc"] #here,
+      body[data-mode="pc"] #mini,
+      body[data-mode="pc"] #sheet {
+        display: none !important;
+      }
+      .asking .modes,
+      .asking #here {
+        display: none !important;
+      }
+      #here {
+        display: grid;
+        gap: 12px;
+        padding-bottom: 96px;
+      }
+      .search {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        font: 16px system-ui, sans-serif;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+      }
+      .tabs button {
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .tabs button.on {
+        background: color-mix(in oklab, var(--tint) 55%, transparent);
+        color: var(--text);
+      }
+      .back {
+        justify-self: start;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 2px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .group-title {
+        margin: 2px 0 0;
+        font-size: 20px;
+      }
+      .rows {
+        display: grid;
+        gap: 2px;
+      }
+      .song {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 8px;
+        border-radius: 12px;
+        text-align: left;
+      }
+      .song:active,
+      .song.now {
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .song.now b {
+        color: var(--pink);
+      }
+      .thumb {
+        width: 46px;
+        height: 46px;
+        border-radius: 9px;
+        overflow: hidden;
+        background: linear-gradient(140deg, var(--pink), var(--violet));
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .song .txt {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .song b,
+      .song .txt span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .song b {
+        font-size: 15px;
+      }
+      .song .txt span,
+      .song .len {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .albums {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .album {
+        display: grid;
+        gap: 6px;
+        text-align: left;
+        min-width: 0;
+      }
+      .album .thumb {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: 14px;
+      }
+      .album b,
+      .album span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .album b {
+        font-size: 14px;
+      }
+      .album span {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .empty {
+        padding: 30px 0;
+        text-align: center;
+        color: var(--muted);
+      }
+      /* The bar along the bottom: what's playing here. */
+      #mini {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        max-width: 456px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 48px;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 8px 8px 8px;
+        border-radius: 18px;
+        background: color-mix(in oklab, var(--midnight) 88%, black);
+        box-shadow: 0 18px 40px -12px #000, inset 0 0 0 1px var(--line);
+        overflow: hidden;
+      }
+      #mini .thumb {
+        width: 44px;
+        height: 44px;
+      }
+      #mini .open {
+        display: grid;
+        gap: 1px;
+        min-width: 0;
+        text-align: left;
+      }
+      #mini b,
+      #mini span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      #mini b {
+        font-size: 14.5px;
+      }
+      #mini span {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      #mini .mini-play {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--text);
+        color: var(--void);
+      }
+      #mini .mini-play svg {
+        width: 24px;
+        height: 24px;
+      }
+      #mini .prog {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2px;
+        width: 0;
+        background: var(--pink);
+      }
+      /* The full player, over everything. */
+      #sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        overflow-y: auto;
+        background:
+          radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--tint) 55%, transparent), transparent 70%),
+          var(--void);
+      }
+      /* One screen tall: the cover shrinks to fit and the lyrics take the rest, so the line
+         being sung is always on screen (no scrolling the whole player to find it). */
+      #sheet .inner {
+        max-width: 480px;
+        margin: 0 auto;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 520px;
+        padding: max(14px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-rows: auto auto auto auto auto minmax(160px, 1fr);
+        gap: 14px;
+      }
+      #sheet .down {
+        justify-self: center;
+        width: 44px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+      }
+      #sheet .cover {
+        width: min(100%, 360px, 30vh);
+        width: min(100%, 360px, 30dvh);
+        justify-self: center;
+      }
+      .lyrics {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 4px;
+        mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent);
+        -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent);
+      }
+      /* Room above and below (sized to the box, so it fits any phone) for the first and last
+         lines to sit in the middle too. */
+      .lyrics::before,
+      .lyrics::after {
+        content: "";
+        flex: 0 0 38%;
+      }
+      .lyrics::after {
+        flex-basis: 58%;
+      }
+      .lyrics p {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.25;
+        color: rgba(242, 236, 255, 0.35);
+        transition: color 0.3s;
+      }
+      .lyrics p.past {
+        color: rgba(242, 236, 255, 0.55);
+      }
+      .lyrics p.now {
+        color: transparent;
+        background: linear-gradient(90deg, var(--pink), var(--violet) var(--p, 0%), var(--text) calc(var(--p, 0%) + 6%));
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+      .lyrics .plain {
+        font-size: 17px;
+        font-weight: 600;
+        color: rgba(242, 236, 255, 0.75);
+        white-space: pre-line;
+      }
+      .lyrics .none {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <header><span><span class="dot"></span>Tune!</span><span class="status" id="status">Connecting…</span></header>
+      <div class="modes" role="tablist" aria-label="Phone remote">
+        <button data-mode="here" role="tab">On this phone</button>
+        <button data-mode="pc" role="tab">Control PC</button>
+      </div>
+      <p class="note" id="note" hidden></p>
+      <form class="ask" id="ask" hidden>
+        <h1>Connect to Tune!</h1>
+        <p id="askwhy">Enter the code shown in Tune! under Settings → You and friends. Tune! needs to be open on your PC.</p>
+        <input id="code" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Code" />
+        <button type="submit">Connect</button>
+      </form>
+      <div class="cover"><img id="art" alt="" hidden /><span class="none" id="noart">♪</span></div>
+      <div class="titles">
+        <h1 id="title">Nothing playing</h1>
+        <p id="artist">Pick something in Tune!</p>
+      </div>
+      <div>
+        <div class="bar" id="bar"><div class="track"><div class="fill" id="fill"></div></div></div>
+        <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+      </div>
+      <div class="controls">
+        <button class="ctl small" id="shuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h3.2c1.6 0 3 .8 3.9 2.1l2.8 5.8c.9 1.3 2.3 2.1 3.9 2.1h3.2" /><path d="M3.5 17h3.2c1.6 0 3-.8 3.9-2.1M13.4 9.1c.9-1.3 2.3-2.1 3.9-2.1h3.2" /><path d="m18 4.5 2.5 2.5L18 9.5M18 14.5l2.5 2.5-2.5 2.5" /></svg></button>
+        <button class="ctl" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 5.6v12.8a.9.9 0 0 1-1.4.74L7.5 12.74a.9.9 0 0 1 0-1.48l9.1-6.4A.9.9 0 0 1 18 5.6z" /><rect fill="currentColor" x="5" y="5" width="2.4" height="14" rx="1.1" /></svg></button>
+        <button class="ctl play" id="toggle" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="playicon"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg></button>
+        <button class="ctl" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5.6v12.8a.9.9 0 0 0 1.4.74l9.1-6.4a.9.9 0 0 0 0-1.48l-9.1-6.4A.9.9 0 0 0 6 5.6z" /><rect fill="currentColor" x="16.6" y="5" width="2.4" height="14" rx="1.1" /></svg></button>
+        <button class="ctl small" id="repeat" aria-label="Repeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3.5 19.5 6 17 8.5" /><path d="M4.5 11.5V10a4 4 0 0 1 4-4h11" /><path d="M7 20.5 4.5 18 7 15.5" /><path d="M19.5 12.5V14a4 4 0 0 1-4 4h-11" /></svg></button>
+      </div>
+      <div class="vol">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></svg>
+        <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume" />
+      </div>
+      <div class="lyric" id="lyric" hidden><div class="now" id="line"></div><div class="next" id="nextline"></div></div>
+      <h2 id="uptitle" hidden>Up next</h2>
+      <ul id="up"></ul>
+      <section id="here" aria-label="Your library">
+        <input class="search" id="q" type="search" placeholder="Search your songs" autocomplete="off" autocorrect="off" spellcheck="false" />
+        <div class="tabs" id="tabs">
+          <button data-tab="songs" class="on">Songs</button>
+          <button data-tab="albums">Albums</button>
+          <button data-tab="playlists">Playlists</button>
+        </div>
+        <button class="back" id="back" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>Back</button>
+        <h1 class="group-title" id="gtitle" hidden></h1>
+        <div id="list"></div>
+        <div id="more" aria-hidden="true"></div>
+      </section>
+    </main>
+    <div id="mini" hidden>
+      <span class="thumb" id="mthumb"></span>
+      <button class="open" id="mopen" aria-label="Open the player"><b id="mt"></b><span id="ma"></span></button>
+      <button class="mini-play" id="mplay" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg></button>
+      <span class="prog" id="mprog"></span>
+    </div>
+    <div id="sheet" hidden>
+      <div class="inner">
+        <button class="down" id="sdown" aria-label="Close the player"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7" /></svg></button>
+        <div class="cover" id="scover"><span class="none">♪</span></div>
+        <div class="titles"><h1 id="st"></h1><p id="sa"></p></div>
+        <div>
+          <div class="bar" id="sbar"><div class="track"><div class="fill" id="sfill"></div></div></div>
+          <div class="times"><span id="spos">0:00</span><span id="sdur">0:00</span></div>
+        </div>
+        <div class="controls">
+          <button class="ctl small" id="sshuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 20 20 4M20 16v4h-4M4 4l5 5M15 15l5 5" /></svg></button>
+          <button class="ctl" id="sprev" aria-label="Previous"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 5.6v12.8a.9.9 0 0 1-1.4.74l-9.1-6.4a.9.9 0 0 1 0-1.48l9.1-6.4A.9.9 0 0 1 18 5.6z" /><rect fill="currentColor" x="5" y="5" width="2.4" height="14" rx="1.1" /></svg></button>
+          <button class="ctl play" id="splay" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg></button>
+          <button class="ctl" id="snext" aria-label="Next"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5.6v12.8a.9.9 0 0 0 1.4.74l9.1-6.4a.9.9 0 0 0 0-1.48l-9.1-6.4A.9.9 0 0 0 6 5.6z" /><rect fill="currentColor" x="16.6" y="5" width="2.4" height="14" rx="1.1" /></svg></button>
+          <span class="ctl small" aria-hidden="true"></span>
+        </div>
+        <div class="lyrics" id="lyrics"></div>
+      </div>
+    </div>
+    <audio id="audio" preload="auto"></audio>
+    <script type="module" src="/js/remote.js?v=1"></script>
+  </body>
+</html>
