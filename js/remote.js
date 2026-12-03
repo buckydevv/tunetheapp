@@ -1,10 +1,14 @@
 // Tune! on your phone: your PC's library, played here, or Tune! on the PC controlled from here.
 //
 // Nothing is stored online. The page finds Tune! on your PC through a channel named from the
-// code in Tune!'s QR code (a hash of it, so the code itself never leaves this phone), they
+// link in Tune!'s QR code (a hash of it, so the secret itself never leaves this phone), they
 // agree a direct connection (WebRTC), and from then on everything goes straight between this
 // phone and the PC: the library, covers, lyrics and the songs themselves. Tune! has to be
 // running on the PC (the tray is fine).
+//
+// Three ways in: the QR code (the link, let in at once); signing in (Tune! keeps the link with
+// your account, so it's looked up); or typing the short code, which Tune! on the PC asks you to
+// allow, and then hands this phone the link to keep.
 
 const SUPABASE = "https://dhawbwlaiypaddpnjaav.supabase.co";
 const KEY = "sb_publishable_j261GWZGiPVW8MXbR-1nXQ_Q0VWXuym";
@@ -20,35 +24,105 @@ const time = (t) => {
 const PLAY = '<path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>';
 const PAUSE = '<rect fill="currentColor" x="6.5" y="5" width="4" height="14" rx="1.2"/><rect fill="currentColor" x="13.5" y="5" width="4" height="14" rx="1.2"/>';
 
-// ── The code: from the QR code's link (after the #), or typed in once and remembered ──
+// ── The link: from the QR code (after the #), or kept from before ──
+const SAVED = "tune.remoteCode";
+const store = {
+  get: () => {
+    try {
+      return localStorage.getItem(SAVED) || "";
+    } catch (e) {
+      return "";
+    }
+  },
+  set: (k) => {
+    try {
+      if (k) localStorage.setItem(SAVED, k);
+      else localStorage.removeItem(SAVED);
+    } catch (e) {}
+  },
+};
 function readKey() {
   const fromLink = new URLSearchParams(location.hash.slice(1)).get("k") || new URLSearchParams(location.search).get("k") || "";
-  let key = fromLink.replace(/\s+/g, "");
-  try {
-    if (key) localStorage.setItem("tune.remoteCode", key);
-    else key = localStorage.getItem("tune.remoteCode") || "";
-  } catch (e) {}
+  const key = fromLink.replace(/\s+/g, "");
+  if (key) store.set(key);
   // Out of the address bar, so it isn't shared by accident with the page link.
   if (fromLink) history.replaceState(null, "", location.pathname);
-  return key;
+  return key || store.get();
 }
 
-function ask(why) {
-  $("app").classList.add("asking");
-  $("ask").hidden = false;
+/** The short code as typed ("k7p q2m", "K7P-Q2M"): 6 capitals and digits. */
+const pairCode = (typed) => typed.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+/** What this phone calls itself on the PC's "allow?" question. */
+function deviceName() {
+  const ua = navigator.userAgent;
+  if (/iPhone/.test(ua)) return "An iPhone";
+  if (/iPad/.test(ua)) return "An iPad";
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? "An Android phone" : "An Android tablet";
+  return "A browser";
+}
+
+// One Supabase client: for finding the PC, and for your Tune! sign-in (the same one as the rest
+// of the site, so signing in on tunetheapp.co.uk counts here too).
+let sbPromise;
+function sb() {
+  sbPromise ??= import(LIB).then(({ createClient }) => createClient(SUPABASE, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }));
+  return sbPromise;
+}
+/** Signed in: the link Tune! keeps with your account (null if there isn't one). */
+async function accountKey() {
+  try {
+    const c = await sb();
+    const { data } = await c.auth.getSession();
+    if (!data.session) return { signedIn: false, key: null };
+    const { data: row } = await c.from("remote_links").select("key").maybeSingle();
+    return { signedIn: true, key: row?.key || null };
+  } catch (e) {
+    return { signedIn: false, key: null };
+  }
+}
+
+function screen(which) {
+  $("app").classList.toggle("asking", which === "ask");
+  $("app").classList.toggle("waiting", which === "wait");
+  $("ask").hidden = which !== "ask";
+  $("wait").hidden = which !== "wait";
+}
+function ask(why, signedIn) {
+  screen("ask");
   $("note").hidden = true;
   $("status").textContent = "Not connected";
   document.body.classList.add("off");
-  if (why) $("askwhy").textContent = why;
+  $("askwhy").textContent = why || "Type the code from Tune! on your PC: Settings → You and friends.";
+  $("signin").hidden = !!signedIn;
 }
-$("ask").onsubmit = (e) => {
+$("codeform").onsubmit = (e) => {
   e.preventDefault();
-  const c = $("code").value.replace(/\s+/g, "");
-  if (!c) return;
-  try {
-    localStorage.setItem("tune.remoteCode", c);
-  } catch (e) {}
-  location.reload();
+  const typed = $("code").value.trim();
+  const code = pairCode(typed);
+  // The short code; or (from before) a whole link typed out, which goes straight in.
+  if (code.length === 6) return connect(code, false);
+  if (typed.replace(/\s+/g, "").length >= 10) {
+    store.set(typed.replace(/\s+/g, ""));
+    return location.reload();
+  }
+  const f = $("codeform");
+  f.classList.remove("shake");
+  void f.offsetWidth;
+  f.classList.add("shake");
+  $("askwhy").textContent = "The code is 6 letters and numbers, like K7P-Q2M.";
+};
+// Typing: capitals, with the dash put in for you.
+$("code").oninput = (e) => {
+  const raw = e.target.value.replace(/[\s-]/g, "");
+  if (raw.length > 6) return; // a whole link from before: left as typed
+  const c = pairCode(raw);
+  e.target.value = c.length > 3 ? `${c.slice(0, 3)}-${c.slice(3)}` : c;
+};
+$("waitback").onclick = () => {
+  link?.close();
+  link = null;
+  ask();
 };
 
 // ── The connection to Tune! ──
@@ -58,8 +132,13 @@ async function channelName(key) {
 }
 
 class Link {
-  constructor(key) {
+  /** `trusted`: the link itself (straight in); otherwise the short code (the PC asks first). */
+  constructor(key, trusted = true) {
     this.key = key;
+    this.trusted = trusted;
+    this.onAsk = () => {};
+    this.onAllowed = () => {};
+    this.onDenied = () => {};
     this.me = crypto.getRandomValues(new Uint32Array(2)).join("-");
     this.pending = new Map();
     this.files = new Map();
@@ -72,12 +151,28 @@ class Link {
   }
 
   async start() {
-    const { createClient } = await import(LIB);
-    this.sb = createClient(SUPABASE, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    this.sb = await sb();
+    await this.useChannel();
+    this.dial();
+  }
+
+  /** Listens on the channel for the current secret (after being allowed in, that's the link). */
+  async useChannel() {
+    if (this.ch && this.chKey === this.key) return;
+    if (this.ch) this.sb.removeChannel(this.ch);
+    this.chKey = this.key;
     this.ch = this.sb.channel(await channelName(this.key), { config: { broadcast: { self: false } } });
     this.ch.on("broadcast", { event: "signal" }, ({ payload }) => this.signal(payload));
     await new Promise((ok) => this.ch.subscribe((s) => s === "SUBSCRIBED" && ok()));
-    this.dial();
+  }
+
+  close() {
+    this.closed = true;
+    clearTimeout(this.retry);
+    this.send({ t: "bye", from: this.me });
+    this.pc?.close();
+    if (this.ch) this.sb?.removeChannel(this.ch);
+    this.ch = null;
   }
 
   send(sig) {
@@ -87,6 +182,8 @@ class Link {
   // A fresh connection: offer it, and keep offering until Tune! answers (it may not be open).
   async dial() {
     clearTimeout(this.retry);
+    if (this.closed) return;
+    await this.useChannel();
     this.pc?.close();
     this.answered = false;
     this.onStatus("connecting");
@@ -97,11 +194,12 @@ class Link {
     this.dc = dc;
     dc.onopen = () => {
       clearTimeout(this.retry);
+      if (!this.trusted) return; // waiting for a yes on the PC ("ask" comes next)
       this.onStatus("connected");
       for (const w of this.readyWaiters.splice(0)) w();
     };
     dc.onclose = () => {
-      if (this.pc !== pc) return;
+      if (this.pc !== pc || this.closed) return;
       this.onStatus("lost");
       this.retry = setTimeout(() => this.dial(), 2000);
     };
@@ -124,7 +222,7 @@ class Link {
     let tries = 0;
     const knock = () => {
       if (this.pc !== pc || this.answered) return;
-      this.send({ t: "offer", from: this.me, sdp });
+      this.send({ t: "offer", from: this.me, sdp, name: deviceName() });
       if (++tries === 4) this.onStatus("away");
       this.retry = setTimeout(knock, tries < 4 ? 2500 : 5000);
     };
@@ -149,7 +247,7 @@ class Link {
   }
 
   ready() {
-    if (this.dc?.readyState === "open") return Promise.resolve();
+    if (this.trusted && this.dc?.readyState === "open") return Promise.resolve();
     return new Promise((ok) => this.readyWaiters.push(ok));
   }
 
@@ -166,6 +264,21 @@ class Link {
       return;
     }
     if (m.push === "state") return this.onState(m.state);
+    if (m.push === "ask") return this.onAsk();
+    if (m.push === "denied") {
+      this.close();
+      return this.onDenied();
+    }
+    if (m.push === "allowed" && typeof m.key === "string" && m.key.length >= 10) {
+      // Let in: from now on this phone has the link (the next reconnect uses it).
+      this.key = m.key;
+      this.trusted = true;
+      store.set(m.key);
+      this.onStatus("connected");
+      this.onAllowed();
+      for (const w of this.readyWaiters.splice(0)) w();
+      return;
+    }
     const p = this.pending.get(m.id);
     if (!p) return;
     if (m.head) {
@@ -193,8 +306,7 @@ class Link {
   }
 }
 
-const key = readKey();
-const link = key ? new Link(key) : null;
+let link = null;
 
 // Covers and songs arrive as files over the connection; kept as blob URLs (a few songs, many covers).
 const covers = new Map();
@@ -236,15 +348,70 @@ function hydrate(root) {
   }
 }
 
-if (!link) ask();
-else {
-  link.onStatus = (s) => {
-    const text = { connecting: "Connecting…", connected: "Connected", lost: "Reconnecting…", away: "Can't reach Tune!" }[s];
+/** Connects with the link (`trusted`) or a typed short code (the PC asks first). */
+function connect(secret, trusted) {
+  link?.close();
+  const l = new Link(secret, trusted);
+  link = l;
+  let checked = false;
+  l.onStatus = (st) => {
+    if (link !== l) return;
+    const text = { connecting: "Connecting…", connected: "Connected", lost: "Reconnecting…", away: "Can't reach Tune!" }[st];
     $("status").textContent = text;
-    document.body.classList.toggle("off", s !== "connected");
-    if (s === "away" && !songsList) $("list").innerHTML = `<p class="empty">Can't reach Tune! on your PC. Make sure it's open (the tray is fine) and that “Your library on your phone” is on in Settings → You and friends.</p>`;
+    document.body.classList.toggle("off", st !== "connected");
+    if (st === "away" && !songsList && l.trusted) $("list").innerHTML = `<p class="empty">Can't reach Tune! on your PC. Make sure it's open (the tray is fine) and that “Your library on your phone” is on in Settings → You and friends.</p>`;
+    // Not there: if the link has changed on the PC (a new code), your account has the new one.
+    if (st === "away" && l.trusted && !checked) {
+      checked = true;
+      accountKey().then(({ key }) => {
+        if (key && key !== l.key && link === l) {
+          store.set(key);
+          connect(key, true);
+        }
+      });
+    }
+    if (st === "away" && !l.trusted) {
+      l.close();
+      link = null;
+      ask("Tune! didn't answer that code. Check it's the code showing in Tune! now, and that Tune! is open.");
+    }
   };
-  link.start().catch(() => ask("Couldn't connect. Check your internet connection and try again."));
+  l.onState = onPcState;
+  l.onAsk = () => {
+    if (link !== l) return;
+    screen("wait");
+    $("status").textContent = "Waiting for your PC";
+  };
+  l.onAllowed = () => {
+    if (link !== l) return;
+    screen(null);
+    begin();
+  };
+  l.onDenied = () => {
+    if (link !== l) return;
+    link = null;
+    ask("Tune! on your PC said no to this phone.");
+  };
+  if (trusted) {
+    screen(null);
+    begin();
+  } else {
+    $("status").textContent = "Connecting…";
+    $("askwhy").textContent = "Finding your PC…";
+  }
+  l.start().catch(() => ask("Couldn't connect. Check your internet connection and try again."));
+}
+
+/** Connected (or allowed in): on to the library, or the PC's controls. */
+let begun = false;
+function begin() {
+  if (begun) return;
+  begun = true;
+  let mode = "here";
+  try {
+    mode = localStorage.getItem("tune.remoteMode") || "here";
+  } catch (e) {}
+  setMode(mode === "pc" ? "pc" : "here");
 }
 
 // ════════ Controlling Tune! on the PC ════════
@@ -271,6 +438,7 @@ function renderPc() {
   $("artist").textContent = s?.title ? [s.artist, s.album].filter(Boolean).join(" · ") || "Unknown artist" : "Pick something in Tune!";
   if (document.body.dataset.mode === "pc") document.title = s?.title ? `${s.title} · Tune!` : "Tune!";
   $("playicon").innerHTML = s?.playing ? PAUSE : PLAY;
+  if (document.body.dataset.mode === "pc") document.body.classList.toggle("playing", !!s?.playing);
   $("shuffle").classList.toggle("on", !!s?.shuffle);
   $("repeat").classList.toggle("on", s?.repeat && s.repeat !== "off");
   if (s?.tint) document.documentElement.style.setProperty("--tint", s.tint);
@@ -283,10 +451,13 @@ function renderPc() {
           img.src = u;
           img.hidden = false;
           $("noart").hidden = true;
+          $("artglow").src = u;
+          $("artglow").hidden = false;
         }
       });
     } else {
       img.hidden = true;
+      $("artglow").hidden = true;
       $("noart").hidden = false;
     }
   }
@@ -320,12 +491,10 @@ function tick() {
   }
   requestAnimationFrame(tick);
 }
-if (link) {
-  link.onState = (state) => {
-    s = state;
-    gotAt = Date.now();
-    renderPc();
-  };
+function onPcState(state) {
+  s = state;
+  gotAt = Date.now();
+  renderPc();
 }
 $("toggle").onclick = () => {
   if (s) {
@@ -379,6 +548,7 @@ const thumb = (c, small = true) => `<span class="thumb">${c ? `<img loading="laz
 
 function setMode(m) {
   document.body.dataset.mode = m;
+  document.body.classList.toggle("playing", m === "pc" ? !!s?.playing : !audio.paused);
   for (const b of document.querySelectorAll(".modes button")) b.classList.toggle("on", b.dataset.mode === m);
   try {
     localStorage.setItem("tune.remoteMode", m);
@@ -612,11 +782,14 @@ function show() {
   const c = current.c;
   $("mthumb").innerHTML = "";
   $("scover").innerHTML = `<span class="none">♪</span>`;
+  $("sbg").hidden = true;
   if (c) {
     coverUrl(c, true).then((u) => u && current?.c === c && ($("mthumb").innerHTML = `<img alt="" src="${u}">`));
     coverUrl(c, false).then((u) => {
       if (!u || current?.c !== c) return;
       $("scover").innerHTML = `<img alt="" src="${u}">`;
+      $("sbg").src = u;
+      $("sbg").hidden = false;
       if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: current.t, artist: current.a || "", album: current.al || "", artwork: [{ src: u, sizes: "512x512" }] });
     });
   }
@@ -627,6 +800,7 @@ function playing() {
   $("mplay").innerHTML = `<svg viewBox="0 0 24 24">${on ? PAUSE : PLAY}</svg>`;
   $("splay").innerHTML = `<svg viewBox="0 0 24 24">${on ? PAUSE : PLAY}</svg>`;
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = on ? "playing" : "paused";
+  if (document.body.dataset.mode === "here") document.body.classList.toggle("playing", on);
 }
 const toggle = () => (audio.paused ? audio.play().catch(() => {}) : audio.pause());
 audio.onplay = playing;
@@ -665,6 +839,22 @@ $("mopen").onclick = () => {
 };
 $("mthumb").onclick = $("mopen").onclick;
 $("sdown").onclick = () => ($("sheet").hidden = true);
+
+// ── Looks for the full player, after Tune!'s Lucid modes ──
+function setLook(look) {
+  if (!["classic", "glow", "glass", "poster"].includes(look)) look = "classic";
+  $("sheet").dataset.look = look;
+  for (const b of $("looks").querySelectorAll("button")) {
+    b.classList.toggle("on", b.dataset.look === look);
+    b.setAttribute("aria-checked", String(b.dataset.look === look));
+  }
+  try {
+    localStorage.setItem("tune.remoteLook", look);
+  } catch (e) {}
+  bigAt = -3;
+  centreLyric(true);
+}
+for (const b of $("looks").querySelectorAll("button")) b.onclick = () => setLook(b.dataset.look);
 let seeking = false;
 {
   const bar = $("sbar");
@@ -689,6 +879,7 @@ let seeking = false;
 // ── Lyrics, in time with the song ──
 async function loadLyrics(id) {
   lyrics = null;
+  bigAt = -3;
   $("lyrics").innerHTML = `<p class="none">Finding the lyrics…</p>`;
   try {
     const l = await link.request("lyrics", { songId: id });
@@ -705,8 +896,26 @@ async function loadLyrics(id) {
   }
   $("lyrics").innerHTML = lyrics.lines.map((x, i) => `<p data-l="${i}">${esc(x.text) || "♪"}</p>`).join("");
   lastLine = -2;
+  bigAt = -3;
 }
 let lastLine = -2;
+/** The line showing big (Glow, Glass, Poster). */
+let bigAt = -3;
+function bigLine(i) {
+  if (i === bigAt) return;
+  bigAt = i;
+  const timed = lyrics && lyrics.synced;
+  $("sheet").dataset.timed = timed ? "1" : "0";
+  const text = timed && i >= 0 ? lyrics.lines[i].text : "";
+  const nextText = timed ? (lyrics.lines.slice(i + 1).find((x) => x.text)?.text ?? "") : "";
+  const el = $("bigline");
+  el.textContent = text || (timed && i < 0 ? "…" : current ? current.t : "♪");
+  el.style.setProperty("--p", timed && text ? "0%" : "100%");
+  el.classList.remove("in");
+  void el.offsetWidth;
+  el.classList.add("in");
+  $("bignext").textContent = nextText || (!timed && current ? current.a || "" : "");
+}
 let lastCheck = 0;
 let touchedAt = -Infinity;
 for (const ev of ["touchmove", "wheel"]) $("lyrics").addEventListener(ev, () => (touchedAt = performance.now()), { passive: true });
@@ -739,7 +948,7 @@ function step() {
   }
   $("spos").textContent = time(t);
   $("sdur").textContent = time(d);
-  if (!lyrics || !lyrics.synced) return;
+  if (!lyrics || !lyrics.synced) return bigLine(-1);
   const off = lyrics.offset || 0;
   const pos = t + 0.2;
   let i = -1;
@@ -774,6 +983,13 @@ function step() {
     const p = Math.max(0, Math.min(1, (pos - start0) / Math.max(0.3, end - start0)));
     const el = $("lyrics").querySelector(".now");
     if (el) el.style.setProperty("--p", `${(p * 100).toFixed(1)}%`);
+  }
+  bigLine(i);
+  if (i >= 0) {
+    const start0 = lyrics.lines[i].time + off;
+    const nextT = lyrics.lines.slice(i + 1).find((x) => x.time != null);
+    const end = nextT ? nextT.time + off : start0 + 4;
+    $("bigline").style.setProperty("--p", `${(Math.max(0, Math.min(1, (pos - start0) / Math.max(0.3, end - start0))) * 100).toFixed(1)}%`);
   }
 }
 requestAnimationFrame(follow);
@@ -818,8 +1034,20 @@ function restore() {
   } catch (e) {}
 }
 
-let mode = "here";
+// ── Off we go: the QR code's link (or the one kept from before), your account's, or ask ──
 try {
-  mode = localStorage.getItem("tune.remoteMode") || "here";
-} catch (e) {}
-if (link) setMode(mode === "pc" ? "pc" : "here");
+  setLook(localStorage.getItem("tune.remoteLook") || "classic");
+} catch (e) {
+  setLook("classic");
+}
+(async () => {
+  const key = readKey();
+  if (key) return connect(key, true);
+  $("status").textContent = "Looking for your PC…";
+  const acc = await accountKey();
+  if (acc.key) {
+    store.set(acc.key);
+    return connect(acc.key, true);
+  }
+  ask(acc.signedIn ? "You're signed in, but Tune! on your PC hasn't linked your account yet. Turn on “Your library on your phone” in Tune! while signed in, or type the code." : null, acc.signedIn);
+})();

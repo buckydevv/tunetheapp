@@ -2,14 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#07060f" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="referrer" content="no-referrer" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/img/favicon.png" />
     <link rel="apple-touch-icon" href="/img/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
     <title>Tune! on your phone</title>
     <style>
       :root {
@@ -18,10 +21,15 @@
         --violet: #7b2ff7;
         --pink: #ff2e88;
         --cyan: #22e4ff;
+        --green: #3dffa8;
         --text: #f2ecff;
         --muted: #a99fcc;
         --line: rgba(242, 236, 255, 0.1);
+        --glass: rgba(255, 255, 255, 0.06);
         --tint: #7b2ff7;
+        --display: "Unbounded", system-ui, sans-serif;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
       }
       * {
         box-sizing: border-box;
@@ -38,50 +46,471 @@
       }
       body {
         min-height: 100dvh;
-        background:
-          radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--tint) 45%, transparent), transparent 70%),
-          var(--void);
-        transition: background 0.6s;
+        /* See-through, so the light behind everything (.aurora) shows. */
+        background: transparent;
       }
+      [hidden] {
+        display: none !important;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+      svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      /* ── The light behind everything: three soft blobs, one in the cover's colour ── */
+      .aurora {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .aurora i {
+        position: absolute;
+        width: 80vmax;
+        height: 80vmax;
+        border-radius: 50%;
+        filter: blur(70px);
+        opacity: 0.42;
+        animation: drift 26s ease-in-out infinite alternate;
+      }
+      .aurora i:nth-child(1) {
+        left: -30vmax;
+        top: -40vmax;
+        background: var(--tint);
+        transition: background 1.2s;
+      }
+      .aurora i:nth-child(2) {
+        right: -40vmax;
+        top: -20vmax;
+        background: var(--pink);
+        opacity: 0.22;
+        animation-duration: 32s;
+        animation-delay: -8s;
+      }
+      .aurora i:nth-child(3) {
+        left: -10vmax;
+        bottom: -60vmax;
+        background: var(--cyan);
+        opacity: 0.12;
+        animation-duration: 38s;
+        animation-delay: -15s;
+      }
+      @keyframes drift {
+        to {
+          transform: translate(8vmax, 6vmax) scale(1.12);
+        }
+      }
+
       main {
         max-width: 480px;
         margin: 0 auto;
-        padding: max(18px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+        padding: max(16px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
         display: grid;
         gap: 18px;
       }
+
+      /* ── Top bar ── */
       header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-weight: 800;
-        font-size: 15px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font: 800 18px var(--display);
+        letter-spacing: -0.02em;
+      }
+      .mark {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, var(--void) 0 18%, transparent 19%),
+          repeating-radial-gradient(circle, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 3px),
+          conic-gradient(from 200deg, var(--pink), var(--violet), var(--cyan), var(--pink));
+        box-shadow: 0 0 18px -4px var(--pink);
+        animation: spin 6s linear infinite;
+        animation-play-state: paused;
+      }
+      body.playing .mark {
+        animation-play-state: running;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px 6px 10px;
+        border-radius: 999px;
+        background: var(--glass);
+        box-shadow: inset 0 0 0 1px var(--line);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
       }
       .dot {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: #3dffa8;
-        display: inline-block;
-        margin-right: 6px;
+        background: var(--green);
+        box-shadow: 0 0 10px var(--green);
       }
       .off .dot {
         background: #ff5d73;
-        box-shadow: none;
+        box-shadow: 0 0 10px #ff5d73;
+        animation: blink 1.2s ease-in-out infinite;
       }
-      .status {
-        font-size: 12px;
-        font-weight: 600;
+      @keyframes blink {
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      /* ── Two views: playing on this phone, or controlling the PC ── */
+      .modes {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 4px;
+        border-radius: 16px;
+        background: var(--glass);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+      .modes .glider {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 4px;
+        width: calc(50% - 4px);
+        border-radius: 12px;
+        background: var(--text);
+        box-shadow: 0 6px 18px -8px #000;
+        transition: transform 0.45s var(--spring);
+      }
+      body[data-mode="pc"] .modes .glider {
+        transform: translateX(100%);
+      }
+      .modes button {
+        position: relative;
+        padding: 10px 0;
+        font-size: 14px;
+        font-weight: 800;
         color: var(--muted);
+        transition: color 0.3s;
+      }
+      .modes button.on {
+        color: var(--void);
+      }
+      body[data-mode="here"] #app > :not(header):not(.modes):not(.note):not(.ask):not(.wait):not(#here) {
+        display: none !important;
+      }
+      body[data-mode="pc"] #here,
+      body[data-mode="pc"] #mini,
+      body[data-mode="pc"] #sheet {
+        display: none !important;
+      }
+      .note {
+        margin: 0;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(255, 46, 136, 0.12);
+        color: #ff9cc6;
+        font-size: 14px;
+      }
+
+      /* ── Connecting: the code, or signing in ── */
+      .asking > :not(header):not(.ask),
+      .waiting > :not(header):not(.wait) {
+        display: none !important;
+      }
+      .ask,
+      .wait {
+        display: grid;
+        gap: 14px;
+        margin-top: 8px;
+        text-align: center;
+        animation: rise 0.6s var(--ease) both;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+      }
+      .ask h1,
+      .wait h1 {
+        margin: 6px 0 0;
+        font: 800 26px/1.15 var(--display);
+        letter-spacing: -0.03em;
+      }
+      .ask h1 em {
+        font-style: normal;
+        color: var(--pink);
+      }
+      .ask p,
+      .wait p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      /* The PC and the phone, with the music passing between them. */
+      .duo {
+        justify-self: center;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 10px;
+      }
+      .duo .pc {
+        width: 96px;
+        height: 62px;
+        border-radius: 10px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+        box-shadow:
+          inset 0 0 0 2px rgba(255, 255, 255, 0.16),
+          0 14px 30px -14px #000;
+        position: relative;
+      }
+      .duo .pc::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -10px;
+        width: 36px;
+        height: 5px;
+        translate: -50% 0;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .duo .pc i {
+        position: absolute;
+        inset: 14px 18px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, var(--void) 0 16%, transparent 17%),
+          conic-gradient(from 90deg, var(--pink), var(--violet), var(--cyan), var(--pink));
+        animation: spin 4s linear infinite;
+        aspect-ratio: 1;
+        margin: auto;
+        width: 34px;
+        height: 34px;
+      }
+      .duo .beam {
+        display: flex;
+        gap: 6px;
+      }
+      .duo .beam b {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--pink);
+        animation: hop 1.3s ease-in-out infinite;
+      }
+      .duo .beam b:nth-child(2) {
+        animation-delay: 0.18s;
+        background: var(--violet);
+      }
+      .duo .beam b:nth-child(3) {
+        animation-delay: 0.36s;
+        background: var(--cyan);
+      }
+      @keyframes hop {
+        0%,
+        100% {
+          opacity: 0.2;
+          transform: translateX(-4px);
+        }
+        50% {
+          opacity: 1;
+          transform: translateX(4px);
+        }
+      }
+      .duo .phone {
+        width: 46px;
+        height: 82px;
+        border-radius: 12px;
+        background: linear-gradient(160deg, color-mix(in oklab, var(--tint) 50%, var(--void)), var(--void));
+        box-shadow:
+          inset 0 0 0 2px rgba(255, 255, 255, 0.2),
+          0 14px 30px -14px #000;
+        display: grid;
+        align-content: end;
+        padding: 6px;
+      }
+      .duo .phone span {
+        height: 9px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--pink), var(--violet));
+      }
+      .codeform {
+        display: grid;
+        gap: 10px;
+        margin-top: 4px;
+      }
+      .codeform input {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        color: var(--text);
+        font: 700 28px var(--display);
+        letter-spacing: 0.22em;
+        text-align: center;
+        text-transform: uppercase;
+        transition: box-shadow 0.2s;
+      }
+      .codeform input::placeholder {
+        color: rgba(242, 236, 255, 0.2);
+      }
+      .codeform input:focus {
+        outline: none;
+        box-shadow:
+          inset 0 0 0 2px var(--pink),
+          0 0 30px -8px var(--pink);
+      }
+      .primary {
+        padding: 15px;
+        border-radius: 16px;
+        background: linear-gradient(110deg, var(--pink), var(--violet));
+        color: #fff;
+        font: 800 16px var(--display);
+        letter-spacing: -0.01em;
+        box-shadow: 0 14px 30px -14px var(--pink);
+        transition: transform 0.15s;
+      }
+      .primary:active {
+        transform: scale(0.97);
+      }
+      .secondary {
+        display: block;
+        padding: 14px;
+        border-radius: 16px;
+        background: var(--glass);
+        box-shadow: inset 0 0 0 1px var(--line);
+        color: var(--text);
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+      }
+      .or {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .or::before,
+      .or::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+      .fine {
+        font-size: 13px !important;
+      }
+      .shake {
+        animation: shake 0.4s;
+      }
+      @keyframes shake {
+        25% {
+          transform: translateX(-8px);
+        }
+        50% {
+          transform: translateX(7px);
+        }
+        75% {
+          transform: translateX(-4px);
+        }
+      }
+      /* Waiting for a yes on the PC: rings going out from it. */
+      .ping {
+        justify-self: center;
+        position: relative;
+        width: 120px;
+        height: 120px;
+        display: grid;
+        place-items: center;
+        margin: 18px 0 6px;
+      }
+      .ping::before,
+      .ping::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid var(--pink);
+        animation: ping 2s var(--ease) infinite;
+      }
+      .ping::after {
+        animation-delay: 1s;
+      }
+      @keyframes ping {
+        from {
+          transform: scale(0.55);
+          opacity: 0.9;
+        }
+        to {
+          transform: scale(1.25);
+          opacity: 0;
+        }
+      }
+      .ping span {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(140deg, var(--pink), var(--violet));
+        box-shadow: 0 10px 30px -8px var(--pink);
+      }
+
+      /* ── Control PC ── */
+      .coverwrap {
+        position: relative;
+        isolation: isolate;
+      }
+      .coverwrap .glow {
+        position: absolute;
+        inset: 6% 6% -4%;
+        z-index: -1;
+        width: 88%;
+        height: 98%;
+        border-radius: 30px;
+        object-fit: cover;
+        filter: blur(34px) saturate(1.6);
+        opacity: 0.75;
       }
       .cover {
         position: relative;
         width: 100%;
         aspect-ratio: 1;
-        border-radius: 22px;
+        border-radius: 24px;
         overflow: hidden;
         background: linear-gradient(140deg, var(--pink), var(--violet));
-        box-shadow: 0 30px 60px -24px #000;
+        box-shadow:
+          0 30px 60px -24px #000,
+          inset 0 0 0 1px rgba(255, 255, 255, 0.08);
       }
       .cover img {
         width: 100%;
@@ -105,8 +534,8 @@
       }
       .titles h1 {
         margin: 0;
-        font-size: 22px;
-        line-height: 1.2;
+        font: 800 22px/1.2 var(--display);
+        letter-spacing: -0.02em;
         overflow-wrap: anywhere;
       }
       .titles p {
@@ -131,8 +560,9 @@
       .fill {
         height: 100%;
         width: 0;
-        background: var(--text);
+        background: linear-gradient(90deg, var(--pink), var(--violet));
         border-radius: 3px;
+        box-shadow: 0 0 12px var(--pink);
       }
       .times {
         display: flex;
@@ -148,22 +578,17 @@
         justify-content: space-between;
         padding: 0 4px;
       }
-      button {
-        font: inherit;
-        color: inherit;
-        border: none;
-        background: none;
-        cursor: pointer;
-      }
       .ctl {
         width: 56px;
         height: 56px;
         display: grid;
         place-items: center;
         border-radius: 50%;
+        transition: transform 0.15s;
       }
       .ctl:active {
         background: var(--line);
+        transform: scale(0.92);
       }
       .small {
         width: 44px;
@@ -172,21 +597,19 @@
       }
       .small.on {
         color: var(--cyan);
+        filter: drop-shadow(0 0 6px var(--cyan));
       }
       .play {
-        width: 76px;
-        height: 76px;
-        background: var(--text);
-        color: var(--void);
-        box-shadow: 0 12px 28px -14px #000;
+        width: 78px;
+        height: 78px;
+        background: linear-gradient(140deg, var(--pink), var(--violet));
+        color: #fff;
+        box-shadow:
+          0 14px 34px -12px var(--pink),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
       }
       .play:active {
-        transform: scale(0.95);
-        background: var(--text);
-      }
-      svg {
-        width: 26px;
-        height: 26px;
+        background: linear-gradient(140deg, var(--pink), var(--violet));
       }
       .play svg {
         width: 32px;
@@ -209,20 +632,21 @@
       }
       input[type="range"] {
         flex: 1;
-        accent-color: var(--text);
+        accent-color: var(--pink);
         height: 28px;
       }
       .lyric {
         min-height: 64px;
-        padding: 14px 16px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid var(--line);
+        padding: 16px 18px;
+        border-radius: 18px;
+        background: var(--glass);
+        box-shadow: inset 0 0 0 1px var(--line);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
       }
       .lyric .now {
-        font-size: 18px;
-        font-weight: 800;
-        line-height: 1.3;
+        font: 800 18px/1.3 var(--display);
+        letter-spacing: -0.02em;
       }
       .lyric .next {
         margin-top: 6px;
@@ -268,120 +692,66 @@
         white-space: nowrap;
         text-overflow: ellipsis;
       }
-      .note {
-        padding: 10px 14px;
-        border-radius: 12px;
-        background: rgba(255, 46, 136, 0.12);
-        color: #ff9cc6;
-        font-size: 14px;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      .ask {
-        display: grid;
-        gap: 12px;
-        margin-top: 24px;
-        text-align: center;
-      }
-      .ask h1 {
-        margin: 0;
-        font-size: 24px;
-      }
-      .ask p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 15px;
-        line-height: 1.45;
-      }
-      .ask input {
-        width: 100%;
-        padding: 14px 16px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.06);
-        color: var(--text);
-        font: 700 22px ui-monospace, Menlo, Consolas, monospace;
-        letter-spacing: 0.12em;
-        text-align: center;
-      }
-      .ask button {
-        padding: 14px;
-        border: 0;
-        border-radius: 14px;
-        background: linear-gradient(120deg, var(--pink), var(--violet));
-        color: #fff;
-        font: 700 16px system-ui, sans-serif;
-      }
-      .asking > :not(header):not(.ask) {
-        display: none !important;
-      }
       .locked .controls,
       .locked .bar {
         opacity: 0.4;
         pointer-events: none;
       }
-      /* ── Two views: playing on this phone, or controlling the PC ── */
-      .modes {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 4px;
-        padding: 4px;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.06);
-      }
-      .modes button {
-        padding: 9px 0;
-        border-radius: 10px;
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--muted);
-      }
-      .modes button.on {
-        background: var(--text);
-        color: var(--void);
-      }
-      body[data-mode="here"] #app > :not(header):not(.modes):not(.note):not(.ask):not(#here) {
-        display: none !important;
-      }
-      body[data-mode="pc"] #here,
-      body[data-mode="pc"] #mini,
-      body[data-mode="pc"] #sheet {
-        display: none !important;
-      }
-      .asking .modes,
-      .asking #here {
-        display: none !important;
-      }
+
+      /* ── On this phone: the library ── */
       #here {
         display: grid;
         gap: 12px;
-        padding-bottom: 96px;
+        padding-bottom: 100px;
+      }
+      .searchbar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        margin: 0 -18px;
+        padding: 8px 18px 10px;
+        display: grid;
+        gap: 10px;
+        background: color-mix(in oklab, var(--void) 45%, transparent);
+        -webkit-backdrop-filter: blur(18px) saturate(1.3);
+        backdrop-filter: blur(18px) saturate(1.3);
       }
       .search {
         width: 100%;
-        padding: 12px 14px;
-        border: 1px solid var(--line);
+        padding: 13px 14px 13px 42px;
+        border: none;
         border-radius: 14px;
-        background: rgba(255, 255, 255, 0.06);
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a99fcc' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.2-4.2'/%3E%3C/svg%3E") 14px center / 18px no-repeat,
+          rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 0 0 1px var(--line);
         color: var(--text);
         font: 16px system-ui, sans-serif;
+      }
+      .search:focus {
+        outline: none;
+        box-shadow: inset 0 0 0 1.5px var(--pink);
       }
       .tabs {
         display: flex;
         gap: 6px;
       }
       .tabs button {
-        padding: 7px 14px;
+        padding: 8px 15px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.06);
+        background: var(--glass);
+        box-shadow: inset 0 0 0 1px var(--line);
         font-size: 13.5px;
         font-weight: 700;
         color: var(--muted);
+        transition:
+          background 0.25s,
+          color 0.25s;
       }
       .tabs button.on {
-        background: color-mix(in oklab, var(--tint) 55%, transparent);
-        color: var(--text);
+        background: var(--text);
+        box-shadow: none;
+        color: var(--void);
       }
       .back {
         justify-self: start;
@@ -394,7 +764,8 @@
       }
       .group-title {
         margin: 2px 0 0;
-        font-size: 20px;
+        font: 800 22px var(--display);
+        letter-spacing: -0.02em;
       }
       .rows {
         display: grid;
@@ -403,32 +774,43 @@
       .song {
         width: 100%;
         display: grid;
-        grid-template-columns: 46px minmax(0, 1fr) auto;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
         align-items: center;
         gap: 12px;
         padding: 6px 8px;
-        border-radius: 12px;
+        border-radius: 14px;
         text-align: left;
+        transition: background 0.2s;
       }
-      .song:active,
-      .song.now {
+      .song:active {
         background: rgba(255, 255, 255, 0.07);
+      }
+      .song.now {
+        background: linear-gradient(90deg, color-mix(in oklab, var(--pink) 18%, transparent), transparent);
+        box-shadow: inset 3px 0 0 var(--pink);
       }
       .song.now b {
         color: var(--pink);
       }
       .thumb {
-        width: 46px;
-        height: 46px;
-        border-radius: 9px;
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
         overflow: hidden;
         background: linear-gradient(140deg, var(--pink), var(--violet));
+        box-shadow: 0 6px 14px -8px #000;
       }
       .thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
+        animation: fadein 0.4s;
+      }
+      @keyframes fadein {
+        from {
+          opacity: 0;
+        }
       }
       .song .txt {
         display: grid;
@@ -448,11 +830,12 @@
       .song .len {
         font-size: 13px;
         color: var(--muted);
+        font-variant-numeric: tabular-nums;
       }
       .albums {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 14px;
+        gap: 16px 14px;
       }
       .album {
         display: grid;
@@ -464,7 +847,12 @@
         width: 100%;
         height: auto;
         aspect-ratio: 1;
-        border-radius: 14px;
+        border-radius: 16px;
+        box-shadow: 0 16px 30px -16px #000;
+        transition: transform 0.2s;
+      }
+      .album:active .thumb {
+        transform: scale(0.96);
       }
       .album b,
       .album span {
@@ -483,7 +871,9 @@
         padding: 30px 0;
         text-align: center;
         color: var(--muted);
+        line-height: 1.5;
       }
+
       /* The bar along the bottom: what's playing here. */
       #mini {
         position: fixed;
@@ -493,18 +883,23 @@
         max-width: 456px;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: 44px minmax(0, 1fr) 48px;
+        grid-template-columns: 46px minmax(0, 1fr) 48px;
         align-items: center;
         gap: 12px;
-        padding: 8px 8px 8px 8px;
-        border-radius: 18px;
-        background: color-mix(in oklab, var(--midnight) 88%, black);
-        box-shadow: 0 18px 40px -12px #000, inset 0 0 0 1px var(--line);
+        padding: 8px;
+        border-radius: 20px;
+        background: color-mix(in oklab, color-mix(in oklab, var(--tint) 30%, var(--midnight)) 80%, transparent);
+        -webkit-backdrop-filter: blur(20px) saturate(1.4);
+        backdrop-filter: blur(20px) saturate(1.4);
+        box-shadow:
+          0 18px 40px -12px #000,
+          inset 0 0 0 1px rgba(255, 255, 255, 0.1);
         overflow: hidden;
+        animation: rise 0.5s var(--spring) both;
       }
       #mini .thumb {
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
       }
       #mini .open {
         display: grid;
@@ -544,43 +939,103 @@
         bottom: 0;
         height: 2px;
         width: 0;
-        background: var(--pink);
+        background: linear-gradient(90deg, var(--pink), var(--violet));
       }
-      /* The full player, over everything. */
+
+      /* ════════ The full player, with Tune!'s Lucid looks ════════ */
       #sheet {
         position: fixed;
         inset: 0;
         z-index: 5;
-        overflow-y: auto;
-        background:
-          radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--tint) 55%, transparent), transparent 70%),
-          var(--void);
+        overflow: hidden;
+        background: var(--void);
+        animation: sheet 0.45s var(--ease) both;
       }
-      /* One screen tall: the cover shrinks to fit and the lyrics take the rest, so the line
-         being sung is always on screen (no scrolling the whole player to find it). */
+      @keyframes sheet {
+        from {
+          transform: translateY(6%);
+          opacity: 0;
+        }
+      }
+      /* The cover, huge and blurred, as the light behind the player. */
+      .sbg {
+        position: absolute;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .sbg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(60px) saturate(1.6);
+        opacity: 0.55;
+        transform: scale(1.1);
+      }
+      .sbg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(transparent, color-mix(in oklab, var(--void) 70%, transparent) 70%);
+      }
       #sheet .inner {
+        position: relative;
+        z-index: 2;
         max-width: 480px;
         margin: 0 auto;
         height: 100vh;
         height: 100dvh;
         min-height: 520px;
-        padding: max(14px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+        padding: max(10px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
         display: grid;
         grid-template-rows: auto auto auto auto auto minmax(160px, 1fr);
         gap: 14px;
       }
+      .sheet-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
       #sheet .down {
-        justify-self: center;
-        width: 44px;
-        height: 32px;
+        width: 40px;
+        height: 36px;
         display: grid;
         place-items: center;
         color: var(--muted);
+        flex: none;
+      }
+      .looks {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.25);
+        box-shadow: inset 0 0 0 1px var(--line);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+      }
+      .looks button {
+        padding: 6px 11px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: var(--muted);
+        transition:
+          background 0.25s,
+          color 0.25s;
+      }
+      .looks button.on {
+        background: var(--text);
+        color: var(--void);
       }
       #sheet .cover {
         width: min(100%, 360px, 30vh);
         width: min(100%, 360px, 30dvh);
         justify-self: center;
+        transition:
+          width 0.5s var(--ease),
+          transform 0.5s var(--ease);
       }
       .lyrics {
         display: flex;
@@ -593,8 +1048,6 @@
         mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent);
         -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent);
       }
-      /* Room above and below (sized to the box, so it fits any phone) for the first and last
-         lines to sit in the middle too. */
       .lyrics::before,
       .lyrics::after {
         content: "";
@@ -605,49 +1058,310 @@
       }
       .lyrics p {
         margin: 0;
-        font-size: 22px;
-        font-weight: 800;
-        line-height: 1.25;
-        color: rgba(242, 236, 255, 0.35);
-        transition: color 0.3s;
+        font: 800 21px/1.28 var(--display);
+        letter-spacing: -0.02em;
+        color: rgba(242, 236, 255, 0.32);
+        transition:
+          color 0.3s,
+          transform 0.4s var(--ease);
+        transform-origin: left center;
       }
       .lyrics p.past {
-        color: rgba(242, 236, 255, 0.55);
+        color: rgba(242, 236, 255, 0.5);
       }
       .lyrics p.now {
         color: transparent;
         background: linear-gradient(90deg, var(--pink), var(--violet) var(--p, 0%), var(--text) calc(var(--p, 0%) + 6%));
         -webkit-background-clip: text;
         background-clip: text;
+        transform: scale(1.04);
       }
       .lyrics .plain {
-        font-size: 17px;
-        font-weight: 600;
+        font: 600 17px/1.5 system-ui, sans-serif;
+        letter-spacing: 0;
         color: rgba(242, 236, 255, 0.75);
         white-space: pre-line;
       }
       .lyrics .none {
-        font-size: 15px;
-        font-weight: 600;
+        font: 600 15px system-ui, sans-serif;
+        letter-spacing: 0;
         color: var(--muted);
+      }
+      /* The line being sung, big (Glow, Glass and Poster). */
+      .stage {
+        display: none;
+        min-height: 0;
+        align-content: center;
+        gap: 14px;
+        text-align: center;
+        padding: 0 6px;
+      }
+      .stage p {
+        margin: 0;
+      }
+      .stage .big {
+        font: 800 clamp(26px, 8vw, 36px) / 1.18 var(--display);
+        letter-spacing: -0.03em;
+        color: transparent;
+        background: linear-gradient(90deg, var(--text), var(--text) var(--p, 0%), rgba(242, 236, 255, 0.45) calc(var(--p, 0%) + 8%));
+        -webkit-background-clip: text;
+        background-clip: text;
+        overflow-wrap: anywhere;
+      }
+      .stage .big.in {
+        animation: linein 0.55s var(--ease);
+      }
+      @keyframes linein {
+        from {
+          opacity: 0;
+          transform: translateY(14px) scale(0.97);
+          filter: blur(6px);
+        }
+      }
+      .stage .bignext {
+        font-size: 16px;
+        font-weight: 700;
+        color: rgba(242, 236, 255, 0.4);
+      }
+      .trees {
+        display: none;
+      }
+
+      /* Glow: the cover's colours fill the screen and breathe; the line sits in the middle. */
+      #sheet[data-look="glow"] .sbg img {
+        opacity: 0.95;
+        filter: blur(50px) saturate(2);
+        animation: breathe 9s ease-in-out infinite alternate;
+      }
+      @keyframes breathe {
+        to {
+          transform: scale(1.35) rotate(8deg);
+        }
+      }
+      #sheet[data-look="glow"] .cover {
+        width: min(46%, 22vh);
+        width: min(46%, 22dvh);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 6px rgba(255, 255, 255, 0.08),
+          0 0 60px -6px color-mix(in oklab, var(--tint) 80%, transparent);
+        animation: spin 18s linear infinite;
+        animation-play-state: paused;
+      }
+      body.playing #sheet[data-look="glow"] .cover {
+        animation-play-state: running;
+      }
+      #sheet[data-look="glow"] .titles {
+        text-align: center;
+      }
+      #sheet[data-look="glow"] .big {
+        text-shadow: 0 0 40px color-mix(in oklab, var(--tint) 70%, transparent);
+      }
+
+      /* Glass: the line in light on a frosted window, trees swaying outside. */
+      #sheet[data-look="glass"] {
+        background: linear-gradient(#0a1424, #050710);
+      }
+      #sheet[data-look="glass"] .sbg img {
+        opacity: 0.35;
+        filter: blur(40px) saturate(1.3) hue-rotate(-10deg);
+      }
+      #sheet[data-look="glass"] .trees {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 70%;
+        z-index: 1;
+        pointer-events: none;
+        filter: blur(3px);
+        opacity: 0.7;
+      }
+      .trees svg {
+        width: 100%;
+        height: 100%;
+      }
+      .trees g {
+        fill: #050912;
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: sway 5s ease-in-out infinite alternate;
+        animation-play-state: paused;
+      }
+      body.playing .trees g {
+        animation-play-state: running;
+      }
+      .trees g:nth-child(2) {
+        animation-duration: 6.4s;
+        animation-delay: -2s;
+      }
+      .trees g:nth-child(3) {
+        animation-duration: 4.6s;
+        animation-delay: -1s;
+      }
+      .trees g:nth-child(4) {
+        animation-duration: 7s;
+        animation-delay: -3s;
+      }
+      @keyframes sway {
+        from {
+          transform: rotate(-2.2deg);
+        }
+        to {
+          transform: rotate(2.4deg);
+        }
+      }
+      #sheet[data-look="glass"] .cover {
+        display: none;
+      }
+      #sheet[data-look="glass"] .stage {
+        margin: 4px -2px;
+        padding: 24px 18px;
+        border-radius: 26px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+        -webkit-backdrop-filter: blur(16px) saturate(1.3);
+        backdrop-filter: blur(16px) saturate(1.3);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3),
+          0 30px 60px -30px #000;
+      }
+      #sheet[data-look="glass"] .big {
+        background: linear-gradient(90deg, #fff, #fff var(--p, 0%), rgba(255, 255, 255, 0.4) calc(var(--p, 0%) + 8%));
+        -webkit-background-clip: text;
+        background-clip: text;
+        filter: drop-shadow(0 0 14px rgba(190, 230, 255, 0.55));
+      }
+
+      /* Poster: a gig poster, the cover tilted, the line on a sticker. */
+      #sheet[data-look="poster"] {
+        background: #120d1c;
+      }
+      #sheet[data-look="poster"] .sbg img {
+        opacity: 0.25;
+        filter: blur(30px) grayscale(0.4);
+      }
+      #sheet[data-look="poster"] .cover {
+        width: min(80%, 34vh);
+        width: min(80%, 34dvh);
+        border-radius: 6px;
+        transform: rotate(-3deg);
+        box-shadow:
+          0 0 0 8px #f4efe6,
+          0 30px 50px -20px #000;
+      }
+      #sheet[data-look="poster"] .titles h1 {
+        font-size: clamp(26px, 9vw, 40px);
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: -0.04em;
+      }
+      #sheet[data-look="poster"] .titles p {
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--pink);
+      }
+      #sheet[data-look="poster"] .stage {
+        align-content: start;
+        text-align: left;
+      }
+      #sheet[data-look="poster"] .big {
+        justify-self: start;
+        padding: 10px 14px;
+        transform: rotate(-1.5deg);
+        background: var(--pink);
+        color: #fff;
+        -webkit-background-clip: border-box;
+        background-clip: border-box;
+        font-size: clamp(20px, 6.4vw, 28px);
+        text-transform: uppercase;
+        box-shadow: 6px 6px 0 #000;
+      }
+      /* No timed lyrics: the poster's title says it all (no second copy on the sticker). */
+      #sheet[data-look="poster"][data-timed="0"] .stage {
+        visibility: hidden;
+      }
+      #sheet[data-look="poster"] .bignext {
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 13px;
+      }
+
+      #sheet:not([data-look="classic"]) .lyrics {
+        display: none;
+      }
+      #sheet:not([data-look="classic"]) .stage {
+        display: grid;
+      }
+      /* The rows, in page order: the top, the cover, the titles, the big line (taking the
+         room the lyrics had), the bar and the buttons. Glass has no cover. */
+      #sheet:not([data-look="classic"]) .inner {
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+      }
+      #sheet[data-look="glass"] .inner {
+        grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01s !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01s !important;
+        }
       }
     </style>
   </head>
-  <body>
+  <body data-mode="here">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <main id="app">
-      <header><span><span class="dot"></span>Tune!</span><span class="status" id="status">Connecting…</span></header>
+      <header>
+        <span class="brand"><span class="mark" aria-hidden="true"></span>Tune!</span>
+        <span class="pill"><span class="dot"></span><span class="status" id="status">Connecting…</span></span>
+      </header>
       <div class="modes" role="tablist" aria-label="Phone remote">
+        <span class="glider" aria-hidden="true"></span>
         <button data-mode="here" role="tab">On this phone</button>
         <button data-mode="pc" role="tab">Control PC</button>
       </div>
       <p class="note" id="note" hidden></p>
-      <form class="ask" id="ask" hidden>
-        <h1>Connect to Tune!</h1>
-        <p id="askwhy">Enter the code shown in Tune! under Settings → You and friends. Tune! needs to be open on your PC.</p>
-        <input id="code" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Code" />
-        <button type="submit">Connect</button>
-      </form>
-      <div class="cover"><img id="art" alt="" hidden /><span class="none" id="noart">♪</span></div>
+
+      <!-- Connecting: type the code from Tune!, or sign in and it finds your PC by itself. -->
+      <section class="ask" id="ask" hidden>
+        <div class="duo" aria-hidden="true">
+          <span class="pc"><i></i></span>
+          <span class="beam"><b></b><b></b><b></b></span>
+          <span class="phone"><span></span></span>
+        </div>
+        <h1>Your music, <em>on your phone</em></h1>
+        <p id="askwhy">Type the code from Tune! on your PC: Settings → You and friends.</p>
+        <form class="codeform" id="codeform">
+          <input id="code" maxlength="20" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABC-123" aria-label="Code" />
+          <button class="primary" type="submit">Connect</button>
+        </form>
+        <div class="or">or</div>
+        <a class="secondary" id="signin" href="/account?next=/remote">Sign in, and it connects by itself</a>
+        <p class="fine">Tune! needs to be open on your PC (the tray is fine). Nothing is uploaded: your songs come straight from your PC.</p>
+      </section>
+
+      <!-- A typed code: Tune! on the PC asks whether to let this phone in. -->
+      <section class="wait" id="wait" hidden>
+        <div class="ping" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg></span>
+        </div>
+        <h1>Allow it on your PC</h1>
+        <p>Tune! on your PC is asking whether to let this phone in. Press <b>Allow</b> there, and you won't need the code again.</p>
+        <button class="secondary" id="waitback" type="button">Use a different code</button>
+      </section>
+
+      <div class="coverwrap">
+        <img class="glow" id="artglow" alt="" hidden />
+        <div class="cover"><img id="art" alt="" hidden /><span class="none" id="noart">♪</span></div>
+      </div>
       <div class="titles">
         <h1 id="title">Nothing playing</h1>
         <p id="artist">Pick something in Tune!</p>
@@ -671,11 +1385,13 @@
       <h2 id="uptitle" hidden>Up next</h2>
       <ul id="up"></ul>
       <section id="here" aria-label="Your library">
-        <input class="search" id="q" type="search" placeholder="Search your songs" autocomplete="off" autocorrect="off" spellcheck="false" />
-        <div class="tabs" id="tabs">
-          <button data-tab="songs" class="on">Songs</button>
-          <button data-tab="albums">Albums</button>
-          <button data-tab="playlists">Playlists</button>
+        <div class="searchbar">
+          <input class="search" id="q" type="search" placeholder="Search your songs" autocomplete="off" autocorrect="off" spellcheck="false" />
+          <div class="tabs" id="tabs">
+            <button data-tab="songs" class="on">Songs</button>
+            <button data-tab="albums">Albums</button>
+            <button data-tab="playlists">Playlists</button>
+          </div>
         </div>
         <button class="back" id="back" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>Back</button>
         <h1 class="group-title" id="gtitle" hidden></h1>
@@ -689,11 +1405,30 @@
       <button class="mini-play" id="mplay" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg></button>
       <span class="prog" id="mprog"></span>
     </div>
-    <div id="sheet" hidden>
+    <div id="sheet" data-look="classic" hidden>
+      <div class="sbg" aria-hidden="true"><img id="sbg" alt="" hidden /></div>
+      <!-- Glass: trees outside the window (trunks joined to their crowns), swaying. -->
+      <div class="trees" aria-hidden="true">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+          <g><path d="M60 300V214M60 214l-34 30h68zM60 176l-28 30h56zM60 140l-22 28h44zM60 108l-15 22h30z" stroke="#050912" stroke-width="8" /><path d="M26 244h68L60 214zM32 206h56L60 176zM38 168h44L60 140zM45 130h30L60 108z" /></g>
+          <g><rect x="150" y="190" width="12" height="110" /><circle cx="156" cy="160" r="46" /><circle cx="122" cy="186" r="32" /><circle cx="190" cy="184" r="34" /><circle cx="156" cy="120" r="30" /></g>
+          <g><rect x="262" y="150" width="9" height="150" /><ellipse cx="266" cy="120" rx="24" ry="78" /></g>
+          <g><path d="M350 300V230M350 230l-30 26h60zM350 196l-25 26h50zM350 166l-19 24h38z" stroke="#050912" stroke-width="7" /><path d="M320 256h60L350 230zM325 222h50L350 196zM331 190h38L350 166z" /></g>
+        </svg>
+      </div>
       <div class="inner">
-        <button class="down" id="sdown" aria-label="Close the player"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7" /></svg></button>
+        <div class="sheet-top">
+          <button class="down" id="sdown" aria-label="Close the player"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7" /></svg></button>
+          <div class="looks" id="looks" role="radiogroup" aria-label="Look">
+            <button data-look="classic" role="radio">Classic</button>
+            <button data-look="glow" role="radio">Glow</button>
+            <button data-look="glass" role="radio">Glass</button>
+            <button data-look="poster" role="radio">Poster</button>
+          </div>
+        </div>
         <div class="cover" id="scover"><span class="none">♪</span></div>
         <div class="titles"><h1 id="st"></h1><p id="sa"></p></div>
+        <div class="stage" id="stage" aria-live="off"><p class="big" id="bigline">♪</p><p class="bignext" id="bignext"></p></div>
         <div>
           <div class="bar" id="sbar"><div class="track"><div class="fill" id="sfill"></div></div></div>
           <div class="times"><span id="spos">0:00</span><span id="sdur">0:00</span></div>
@@ -709,6 +1444,6 @@
       </div>
     </div>
     <audio id="audio" preload="auto"></audio>
-    <script type="module" src="/js/remote.js?v=1"></script>
+    <script type="module" src="/js/remote.js?v=2"></script>
   </body>
 </html>
