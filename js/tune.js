@@ -30,6 +30,13 @@ export function avatar(p, size = 40) {
   return `<span class="av" style="--s:${size}px;--a:${esc(p?.accent || "#ff2e88")}">${src ? `<img src="${src}" alt="" loading="lazy">` : initial(name)}</span>`;
 }
 export const badge = (p) => (p?.badge === "developer" ? ' <span class="dev-badge" title="Tune! developer">Developer</span>' : "");
+const FLAME =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-2.6 1.4-4.6 3.1-6.2.3 1.6 1.1 2.7 2.2 3.3-.2-3.4 1.2-6.1 3.7-8.4.4 2.9 1.7 4.6 3.1 6.2 1.3 1.5 1.9 3.1 1.9 5.1 0 3.6-2.6 6.2-6.5 6.2z"/></svg>';
+/** Someone's daily streak, as a small flame and the number of days; nothing when they have none. */
+export function streak(p) {
+  const n = Math.floor(Number(p?.streak)) || 0;
+  return n > 0 ? `<span class="streak" role="img" aria-label="${n}-day streak" data-tip="${n}-day streak">${FLAME}${n}</span>` : "";
+}
 
 function flatten(row) {
   if (!row) return row;
@@ -231,10 +238,10 @@ const real = {
 // ── Pretend, for testing on this PC (?mock) ──
 
 const PEOPLE = [
-  { id: "u1", handle: "lucidavenue", display_name: "Lucid Avenue", bio: "Synths at midnight", avatar_path: null, accent: "#22e4ff" },
-  { id: "u2", handle: "neonfever", display_name: "Neon Fever", bio: "Mostly drum and bass", avatar_path: null, accent: "#b8ff3c" },
-  { id: "u3", handle: "glass.hearts", display_name: "Glass Hearts", bio: "", avatar_path: null, accent: "#ffd23f" },
-  { id: "u4", handle: "static_bloom", display_name: "Static Bloom", bio: "Making playlists for long drives", avatar_path: null, accent: "#7b2ff7" },
+  { id: "u1", handle: "lucidavenue", display_name: "Lucid Avenue", bio: "Synths at midnight", avatar_path: null, accent: "#22e4ff", streak: 41 },
+  { id: "u2", handle: "neonfever", display_name: "Neon Fever", bio: "Mostly drum and bass", avatar_path: null, accent: "#b8ff3c", streak: 3 },
+  { id: "u3", handle: "glass.hearts", display_name: "Glass Hearts", bio: "", avatar_path: null, accent: "#ffd23f", streak: 0 },
+  { id: "u4", handle: "static_bloom", display_name: "Static Bloom", bio: "Making playlists for long drives", avatar_path: null, accent: "#7b2ff7", streak: 128 },
 ];
 const wait = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 const mockState = JSON.parse(sessionStorage.getItem("tune-mock") || "null") ?? {

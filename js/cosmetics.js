@@ -130,10 +130,12 @@ export function bannerFxHtml(fx, dia, tint) {
 export const nameHtml = (text, fx, dia, tint) => `<span class="fx-name n-${fx}${dia ? " dia" : ""}" style="--rc:${tint}">${text}</span>`;
 
 /** Level, streak and badges, as chips. */
+// Badges are just their icon, as in the app; the name shows on hover, focus or a tap.
+const tip = (t) => `data-tip="${t}" aria-label="${t}" role="img" tabindex="0"`;
 export function chipsHtml(level, streak, badges) {
   return [
     level > 1 ? `<span class="chip lvl">Lv ${Number(level) || 1}</span>` : "",
-    streak > 0 ? `<span class="chip fire">${FLAME} ${Number(streak) || 0}</span>` : "",
-    ...badges.map((b) => `<span class="chip badge" style="--tc:${TIER_COLOURS[b.tier - 1]}">${BADGE_INFO[b.id][0]} ${TIER_NAMES[b.tier - 1]} ${BADGE_INFO[b.id][1]}</span>`),
+    streak > 0 ? `<span class="chip fire" ${tip(`${Number(streak) || 0}-day streak`)}>${FLAME} ${Number(streak) || 0}</span>` : "",
+    ...badges.map((b) => `<span class="chip badge" style="--tc:${TIER_COLOURS[b.tier - 1]}" ${tip(`${TIER_NAMES[b.tier - 1]} ${BADGE_INFO[b.id][1]}`)}>${BADGE_INFO[b.id][0]}</span>`),
   ].join("");
 }

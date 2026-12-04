@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'sha256-R2Q1eX5pAA4ZycmOYI+AgSY2PEhephcYX/D4wSXFpjk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'sha256-Xd7EtKKtDBj7X2hipldDnxRyXwbWE/PpXpoCvG8nluw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Find people · Tune!</title>
     <meta name="description" content="Find your friends on Tune! and follow them." />
@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/style.css?v=18" />
+    <link rel="stylesheet" href="/style.css?v=19" />
   </head>
   <body>
     <div class="wrap">
@@ -41,7 +41,7 @@
     </div>
 
     <script type="module">
-      import { api, whoami, esc, avatar, badge, href, $ } from "/js/tune.js?v=6";
+      import { api, whoami, esc, avatar, badge, streak, href, $ } from "/js/tune.js?v=7";
 
       const out = $("#out");
       const me = await whoami();
@@ -77,7 +77,7 @@
             <li>
               <a class="who" href="${href(`/u/${esc(p.handle)}`)}">
                 ${avatar(p, 48)}
-                <span><strong>${esc(p.display_name || "@" + p.handle)}${badge(p)}</strong><small>@${esc(p.handle)}${p.bio ? ` · ${esc(p.bio)}` : ""}</small></span>
+                <span><strong><span class="nm">${esc(p.display_name || "@" + p.handle)}</span>${badge(p)}${streak(p)}</strong><small>@${esc(p.handle)}${p.bio ? ` · ${esc(p.bio)}` : ""}</small></span>
               </a>
               ${mine ? `<span class="you">You</span>` : `<button class="btn small follow" data-id="${esc(p.id)}" aria-pressed="false">Follow</button>`}
             </li>`;
