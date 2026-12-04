@@ -417,3 +417,35 @@ export async function mountAccountButton() {
 }
 
 mountAccountButton();
+
+// ── Back to the top, once you've reached the bottom of a long page ──
+function mountTopButton() {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "to-top";
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg>Back to top`;
+  document.body.append(b);
+  let shown = false;
+  const update = () => {
+    const most = document.documentElement.scrollHeight - innerHeight;
+    // Only on pages long enough to need it, and only near the end of them.
+    const on = most > innerHeight * 0.75 && scrollY > most - Math.min(innerHeight * 0.6, 520);
+    // It rests just above the footer, not on top of its links.
+    const foot = [...document.querySelectorAll("footer")].filter((f) => !f.closest("[data-tour]")).pop();
+    const lift = foot ? Math.max(0, innerHeight - foot.getBoundingClientRect().top) : 0;
+    b.style.bottom = on && lift ? `${Math.round(lift + 16)}px` : "";
+    if (on === shown) return;
+    shown = on;
+    b.classList.toggle("show", on);
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+  b.addEventListener("click", () => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    // The keyboard goes back up with the page.
+    document.querySelector("header .brand")?.focus({ preventScroll: true });
+  });
+}
+mountTopButton();

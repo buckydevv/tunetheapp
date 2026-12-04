@@ -53,6 +53,19 @@ function readKey() {
 /** The short code as typed ("k7p q2m", "K7P-Q2M"): 6 capitals and digits. */
 const pairCode = (typed) => typed.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
+/** A computer, not a phone or tablet (an iPad can say it's a Mac, but it has a touch screen). */
+const ua0 = navigator.userAgent;
+const desktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(ua0) && !(/Macintosh/.test(ua0) && navigator.maxTouchPoints > 1);
+/** What the page calls where it's open: "phone" in "on this phone", "let this phone in". */
+const here = desktop ? "device" : "phone";
+if (desktop) {
+  document.title = "Tune! Remote";
+  document.querySelector(".modes").setAttribute("aria-label", "Remote");
+  document.querySelector('.modes [data-mode="here"]').textContent = "On this device";
+  document.querySelector("#ask h1 em").textContent = "on this device";
+  document.querySelector("#wait p").innerHTML = "Tune! on your PC is asking whether to let this device in. Press <b>Allow</b> there, and you won't need the code again.";
+}
+
 /** What this phone calls itself on the PC's "allow?" question. */
 function deviceName() {
   const ua = navigator.userAgent;
@@ -390,7 +403,7 @@ function connect(secret, trusted) {
   l.onDenied = () => {
     if (link !== l) return;
     link = null;
-    ask("Tune! on your PC said no to this phone.");
+    ask(`Tune! on your PC said no to this ${here}.`);
   };
   if (trusted) {
     screen(null);
@@ -925,7 +938,7 @@ audio.onended = () => {
 };
 audio.onerror = () => {
   if (!audio.src) return;
-  $("sa").textContent = "This song can't play in your phone's browser.";
+  $("sa").textContent = desktop ? "This song can't play in this browser." : "This song can't play in your phone's browser.";
   setTimeout(next, 1500);
 };
 $("mplay").onclick = toggle;
