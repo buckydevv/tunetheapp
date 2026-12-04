@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'sha256-CPWUL73J/HMmjJivXqL1kEEW1lOdGsW6zCh5QX0OQOg=' 'sha256-4UaOlO8FnqvNhj+OiSi/LBCZHW4pR9qIJG5AQVWpTZ0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'sha256-CPWUL73J/HMmjJivXqL1kEEW1lOdGsW6zCh5QX0OQOg=' 'sha256-aTq9ZQHnuXmnwu4Yh+PBLLgv53HmIrKfZlN4YrxgJFM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tune!</title>
     <meta property="og:title" content="Tune!" />
@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/style.css?v=19" />
+    <link rel="stylesheet" href="/style.css?v=20" />
     <link rel="stylesheet" href="/cosmetics.css?v=4" />
   </head>
   <body>
@@ -280,14 +280,18 @@
         let count = shown.followers;
         slot.outerHTML = `<button class="btn" id="follow" aria-pressed="false"></button>`;
         const btn = document.getElementById("follow");
+        const go = document.getElementById("go");
+        // Follow sits beside Open in Tune!, with Download underneath.
+        btn.parentElement.classList.add("pair");
+        const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
         const draw = () => {
-          btn.textContent = on ? "Following" : "Follow";
-          btn.classList.toggle("ghost", on);
+          btn.innerHTML = on ? `${CHECK}Following` : "Follow";
+          btn.classList.toggle("on", on);
           btn.setAttribute("aria-pressed", String(on));
+          // One main button at a time: Follow until you follow them, then opening the app.
+          go?.classList.toggle("ghost", !on);
           document.getElementById("followers").textContent = count;
         };
-        // Following is the main thing here; opening the app becomes the second choice.
-        document.getElementById("go")?.classList.add("ghost");
         draw();
         btn.addEventListener("click", async () => {
           const was = on;
