@@ -462,10 +462,8 @@ function renderPc() {
     }
   }
   if (Date.now() > volBusyUntil && s) $("vol").value = Math.round((s.volume ?? 0.8) * 100);
-  const hasLyric = !!(s?.line || s?.nextLine);
-  $("lyric").hidden = !hasLyric;
-  $("line").textContent = s?.line || "♪";
-  $("nextline").textContent = s?.nextLine || "";
+  pcLyricsFor();
+  pcLine();
   const up = $("up");
   up.textContent = "";
   for (const e of s?.upNext ?? []) {
@@ -482,7 +480,101 @@ function renderPc() {
   }
   $("uptitle").hidden = !s?.upNext?.length;
 }
+// The line being sung on the PC. Tune! keeps a song's lyrics loaded only while they're on screen
+// there, so the lines it sends along can be an earlier song's. So the phone finds the PC's song
+// in the library, asks for that song's lyrics itself, and keeps time from the position. A newer
+// Tune! says when its own lines belong to the playing song (lyricsOk): those are used for a
+// song the phone can't find, or has no timed lyrics for yet.
+let pcLy = { key: "", song: null, lyrics: undefined, asked: false, none: false, retry: 0 };
+let pcShown = null;
+let libRetry = 0;
+const sameText = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
+function pcKey() {
+  return s?.title ? [s.trackId ?? "", s.title, s.artist || "", s.album || "", Math.round(s.duration || 0)].join("\n") : "";
+}
+/** Which of the library's songs the PC is playing. */
+function pcSong() {
+  if (!songsList || !s?.title) return null;
+  if (s.trackId != null) return byId.get(s.trackId) ?? null;
+  let hits = songsList.filter((x) => sameText(x.t, s.title) && sameText(x.a, s.artist));
+  const narrow = (test) => {
+    const h = hits.filter(test);
+    if (h.length) hits = h;
+  };
+  if (hits.length > 1 && s.album) narrow((x) => sameText(x.al, s.album));
+  if (hits.length > 1 && s.duration) narrow((x) => Math.abs((x.d || 0) - s.duration) < 2);
+  return hits[0] ?? null;
+}
+function pcLyricsFor() {
+  const key = pcKey();
+  if (key !== pcLy.key) pcLy = { key, song: null, lyrics: undefined, asked: false, none: false, retry: 0 };
+  if (!key || !link || pcLy.asked || pcLy.none) return;
+  if (!songsList) {
+    if (Date.now() < libRetry) return;
+    libRetry = Date.now() + 5000;
+    library().then(
+      () => {
+        pcLyricsFor();
+        pcLine();
+      },
+      () => {},
+    );
+    return;
+  }
+  if (Date.now() < pcLy.retry) return;
+  pcLy.song ??= pcSong();
+  if (!pcLy.song) {
+    pcLy.none = true;
+    return;
+  }
+  const mine = pcLy;
+  mine.asked = true;
+  link.request("lyrics", { songId: mine.song.id }).then(
+    (l) => {
+      if (pcLy !== mine) return;
+      mine.lyrics = l ?? null;
+      // None kept on the PC yet (they're fetched the first time something there shows them): ask again in a while.
+      if (!l) {
+        mine.asked = false;
+        mine.retry = Date.now() + 10000;
+      }
+      pcLine();
+    },
+    () => {
+      if (pcLy !== mine) return;
+      mine.asked = false;
+      mine.retry = Date.now() + 4000;
+    },
+  );
+}
+function pcLine() {
+  let line = "";
+  let next = "";
+  const l = pcLy.key && pcLy.key === pcKey() ? pcLy.lyrics : null;
+  if (l && l.synced && l.lines && l.lines.length) {
+    const off = l.offset || 0;
+    const pos = position() + 0.2;
+    let i = -1;
+    for (let k = 0; k < l.lines.length; k++) {
+      const lt = l.lines[k].time;
+      if (lt != null && lt + off <= pos) i = k;
+      else if (lt != null) break;
+    }
+    line = i >= 0 ? l.lines[i].text || "" : "";
+    next = l.lines.slice(i + 1).find((x) => x.text)?.text ?? "";
+  } else if (s?.lyricsOk) {
+    line = s.line || "";
+    next = s.nextLine || "";
+  }
+  const shown = `${line}\n${next}`;
+  if (shown === pcShown) return;
+  pcShown = shown;
+  $("lyric").hidden = !(line || next);
+  $("line").textContent = line || "♪";
+  $("nextline").textContent = next;
+}
 function tick() {
+  if (document.body.dataset.mode === "pc") pcLine();
   if (s && !dragging) {
     const p = position();
     $("fill").style.width = s.duration ? `${Math.min(100, (p / s.duration) * 100)}%` : "0";
@@ -565,16 +657,38 @@ let tab = "songs";
 let open = null;
 let shown = [];
 let limit = 0;
+let libraryAsked = null;
+/** Every song on the PC, asked for once (this phone's list and the PC's lyric line both use it). */
+function library() {
+  libraryAsked ??= link.request("library").then(
+    (list) => {
+      songsList = list;
+      byId = new Map(list.map((x) => [x.id, x]));
+      return list;
+    },
+    (e) => {
+      libraryAsked = null;
+      throw e;
+    },
+  );
+  return libraryAsked;
+}
+let restored = false;
 async function load() {
-  if (!link || songsList) return render();
-  $("list").innerHTML = `<p class="empty">Getting your library…</p>`;
-  try {
-    songsList = await link.request("library");
-    byId = new Map(songsList.map((x) => [x.id, x]));
-    render();
+  if (!link) return render();
+  if (!songsList) {
+    $("list").innerHTML = `<p class="empty">Getting your library…</p>`;
+    try {
+      await library();
+    } catch (e) {
+      $("list").innerHTML = `<p class="empty">Couldn't get your library from Tune!.</p>`;
+      return;
+    }
+  }
+  render();
+  if (!restored) {
+    restored = true;
     restore();
-  } catch (e) {
-    $("list").innerHTML = `<p class="empty">Couldn't get your library from Tune!.</p>`;
   }
 }
 async function loadPlaylists() {
@@ -1041,6 +1155,17 @@ try {
   setLook("classic");
 }
 (async () => {
+  // A code typed on the home page comes over in this tab's own storage: used once, then forgotten.
+  let handed = "";
+  try {
+    handed = pairCode(sessionStorage.getItem("tune.pairCode") || "");
+    sessionStorage.removeItem("tune.pairCode");
+  } catch (e) {}
+  if (handed.length === 6) {
+    ask();
+    $("code").value = `${handed.slice(0, 3)}-${handed.slice(3)}`;
+    return connect(handed, false);
+  }
   const key = readKey();
   if (key) return connect(key, true);
   $("status").textContent = "Looking for your PC…";
