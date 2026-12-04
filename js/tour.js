@@ -432,7 +432,7 @@ function buildApp() {
         <div class="rm-here">
           <div class="rm-searchbar"><div class="rm-search">Search your songs</div><div class="rm-tabs"><span class="on">Songs</span><span>Albums</span><span>Playlists</span></div></div>
           <div class="rm-rows">${SONG_SET.map(
-            (s, n) => `<div class="rm-song ${n === 0 ? "now" : ""}" data-k="phRow${n}"><span class="rm-thumb">${QMARK}</span><span class="txt"><b>${SONGS[s][0]}</b><span>${SONGS[s][1]}</span></span><span class="len">${SONGS[s][5]}</span></div>`,
+            (s, n) => `<div class="rm-song ${n === 0 ? "now" : ""}" data-k="phRow${n}"><span class="rm-thumb">${QMARK}</span><span class="txt"><b>${SONGS[s][0]}</b><span>${SONGS[s][1]}</span></span><span class="len">${SONGS[s][5]}</span><svg class="rm-dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5V15m0 0-4.5-4.5M12 15l4.5-4.5M5.5 19.5h13"/></svg></div>`,
           ).join("")}</div>
         </div>
       </div></div>

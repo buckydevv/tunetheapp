@@ -267,7 +267,11 @@ class Link {
   message(data) {
     if (typeof data !== "string") {
       const id = new DataView(data).getUint32(0, true);
-      this.files.get(id)?.parts.push(data.slice(4));
+      const f = this.files.get(id);
+      if (!f) return;
+      f.parts.push(data.slice(4));
+      f.got += data.byteLength - 4;
+      this.pending.get(id)?.part?.(f.size ? Math.min(1, f.got / f.size) : 0);
       return;
     }
     let m;
@@ -295,7 +299,7 @@ class Link {
     const p = this.pending.get(m.id);
     if (!p) return;
     if (m.head) {
-      this.files.set(m.id, { parts: [], type: m.head.type });
+      this.files.set(m.id, { parts: [], type: m.head.type, size: Number(m.head.size) || 0, got: 0 });
       return;
     }
     this.pending.delete(m.id);
@@ -308,12 +312,12 @@ class Link {
     p.ok(m.data);
   }
 
-  /** Asks Tune! for something; waits for the connection first. */
-  async request(op, args = {}) {
+  /** Asks Tune! for something; waits for the connection first. `part` hears how much of a file has arrived (0–1). */
+  async request(op, args = {}, part) {
     await this.ready();
     const id = this.nextId++;
     return new Promise((ok, no) => {
-      this.pending.set(id, { ok, no });
+      this.pending.set(id, { ok, no, part });
       this.dc.send(JSON.stringify({ id, op, ...args }));
     });
   }
@@ -731,7 +735,115 @@ function albums() {
   return [...map.values()].sort((a, b) => (a.artist || "").localeCompare(b.artist || "") || a.title.localeCompare(b.title));
 }
 function songRow(x, i) {
-  return `<button class="song${current && current.id === x.id ? " now" : ""}" data-i="${i}">${thumb(x.c)}<span class="txt"><b>${esc(x.t)}</b><span>${esc(x.a || "Unknown artist")}</span></span><span class="len">${x.d ? time(x.d) : ""}</span></button>`;
+  return `<div class="srow"><button class="song${current && current.id === x.id ? " now" : ""}" data-i="${i}">${thumb(x.c)}<span class="txt"><b>${esc(x.t)}</b><span>${esc(x.a || "Unknown artist")}</span></span><span class="len">${x.d ? time(x.d) : ""}</span></button>${dlButton(x)}</div>`;
+}
+// ── Saving a song from the PC onto this phone ──
+const DL_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5V15m0 0-4.5-4.5M12 15l4.5-4.5M5.5 19.5h13"/></svg>';
+const DL_ICON = {
+  idle: DL_ARROW,
+  busy: DL_ARROW,
+  ready: `${DL_ARROW}<span>Save</span>`,
+  done: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  error: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5v7m0 3.6v.4"/></svg>',
+};
+const DL_EXT = { "audio/mpeg": "mp3", "audio/flac": "flac", "audio/wav": "wav", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/webm": "webm" };
+/** Song id → where its download is: { state: busy | ready | done | error, p (0–1), url, name }. */
+const downloads = new Map();
+function dlLabel(x, state) {
+  const t = x?.t || "this song";
+  if (state === "busy") return `Getting ${t} from your PC`;
+  if (state === "ready") return `Save ${t} to this ${here}`;
+  if (state === "done") return `${t} saved`;
+  if (state === "error") return `Couldn't download ${t}. Try again`;
+  return `Download ${t} to this ${here}`;
+}
+function dlButton(x) {
+  const d = downloads.get(x.id);
+  const state = d?.state || "idle";
+  return `<button class="dl" data-id="${x.id}" data-state="${state}" style="--p:${d?.p || 0}" aria-label="${esc(dlLabel(x, state))}">${DL_ICON[state]}</button>`;
+}
+/** Brings the song's button (wherever the list shows it) up to date. */
+function dlDraw(id) {
+  const d = downloads.get(id);
+  const state = d?.state || "idle";
+  for (const b of document.querySelectorAll(`.dl[data-id="${id}"]`)) {
+    b.style.setProperty("--p", d?.p || 0);
+    if (b.dataset.state === state) continue;
+    b.dataset.state = state;
+    b.innerHTML = DL_ICON[state];
+    b.setAttribute("aria-label", dlLabel(byId?.get(id), state));
+  }
+}
+function dlName(x, type) {
+  const clean = (s) =>
+    String(s || "")
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const name = [clean(x.a), clean(x.t)].filter(Boolean).join(" - ") || "Song";
+  return `${name.slice(0, 120)}.${DL_EXT[String(type).split(";")[0].trim()] || "mp3"}`;
+}
+function dlForget(id, d, after) {
+  setTimeout(() => {
+    if (d.url) URL.revokeObjectURL(d.url);
+    if (downloads.get(id) !== d) return;
+    downloads.delete(id);
+    dlDraw(id);
+  }, after);
+}
+function dlSave(id, d) {
+  const a = document.createElement("a");
+  a.href = d.url;
+  a.download = d.name;
+  a.hidden = true;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  d.state = "done";
+  dlDraw(id);
+  // The browser needs the file for a moment after the tap; then it's let go.
+  dlForget(id, d, 20000);
+}
+async function download(id) {
+  const x = byId?.get(id);
+  if (!x || !link) return;
+  let d = downloads.get(id);
+  if (d?.state === "busy" || d?.state === "done") return;
+  if (d?.state === "ready") return dlSave(id, d);
+  d = { state: "busy", p: 0 };
+  downloads.set(id, d);
+  dlDraw(id);
+  const fail = () => {
+    if (d.state !== "busy") return;
+    d.state = "error";
+    dlDraw(id);
+    dlForget(id, d, 4000);
+  };
+  // Nothing arriving for a while means the PC went away: give up instead of spinning forever.
+  let heard = Date.now();
+  const watch = setInterval(() => Date.now() - heard > 25000 && fail(), 2000);
+  try {
+    const blob = await link.request("file", { what: "song", songId: id }, (p) => {
+      heard = Date.now();
+      if (p - d.p < 0.01 && p < 1) return;
+      d.p = p;
+      dlDraw(id);
+    });
+    if (d.state !== "busy") return;
+    d.p = 1;
+    d.url = URL.createObjectURL(blob);
+    d.name = dlName(x, blob.type);
+    // A browser only saves a file straight after a tap. A big song takes longer than that to
+    // arrive, so then the button turns into Save and waits for one more tap.
+    if (navigator.userActivation && !navigator.userActivation.isActive) {
+      d.state = "ready";
+      dlDraw(id);
+    } else dlSave(id, d);
+  } catch (e) {
+    fail();
+  } finally {
+    clearInterval(watch);
+  }
 }
 async function render() {
   if (!songsList) return;
@@ -774,6 +886,7 @@ function drawSongs() {
   const part = shown.slice(0, limit);
   $("list").innerHTML = part.length ? `<div class="rows">${part.map(songRow).join("")}</div>` : `<p class="empty">Nothing here.</p>`;
   for (const b of $("list").querySelectorAll(".song")) b.onclick = () => playList(shown, +b.dataset.i);
+  for (const b of $("list").querySelectorAll(".dl")) b.onclick = () => download(+b.dataset.id);
   hydrate($("list"));
 }
 new IntersectionObserver((e) => {

@@ -782,6 +782,97 @@
         text-align: left;
         transition: background 0.2s;
       }
+      /* A song row is the song (tap to play) and, beside it, a button that saves it to this phone. */
+      .srow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 2px;
+      }
+      .dl {
+        position: relative;
+        min-width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+        transition:
+          color 0.2s,
+          background 0.2s;
+      }
+      .dl svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .dl:active {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+      }
+      .dl:focus-visible {
+        outline: 2px solid var(--pink);
+        outline-offset: -2px;
+      }
+      /* Arriving from the PC: a ring fills round the arrow. */
+      .dl[data-state="busy"] {
+        color: var(--text);
+      }
+      .dl[data-state="busy"]::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 34px;
+        height: 34px;
+        margin: -17px 0 0 -17px;
+        border-radius: 50%;
+        background: conic-gradient(var(--pink) calc(var(--p, 0) * 1turn), rgba(255, 255, 255, 0.14) 0);
+        -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+        mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+      }
+      .dl[data-state="busy"] svg {
+        width: 15px;
+        height: 15px;
+      }
+      /* Arrived, and waiting for a tap to save it. */
+      .dl[data-state="ready"] {
+        padding: 0 13px 0 10px;
+        height: 36px;
+        margin: 0 4px;
+        background: var(--pink);
+        color: var(--void);
+        animation: dl-ready 0.35s var(--spring);
+      }
+      .dl[data-state="ready"] svg {
+        width: 17px;
+        height: 17px;
+        stroke-width: 2.6;
+      }
+      .dl[data-state="done"] {
+        color: var(--green);
+      }
+      .dl[data-state="error"] {
+        color: #ff8a7a;
+      }
+      @keyframes dl-ready {
+        from {
+          transform: scale(0.8);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dl[data-state="ready"] {
+          animation: none;
+        }
+      }
       .song:active {
         background: rgba(255, 255, 255, 0.07);
       }
@@ -1444,6 +1535,6 @@
       </div>
     </div>
     <audio id="audio" preload="auto"></audio>
-    <script type="module" src="/js/remote.js?v=5"></script>
+    <script type="module" src="/js/remote.js?v=6"></script>
   </body>
 </html>

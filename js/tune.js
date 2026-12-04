@@ -450,9 +450,33 @@ function mountTopButton() {
   update();
   b.addEventListener("click", () => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
     // The keyboard goes back up with the page.
-    document.querySelector("header .brand")?.focus({ preventScroll: true });
+    const land = (how) => {
+      scrollTo({ top: 0, behavior: how });
+      document.querySelector("header .brand")?.focus({ preventScroll: true });
+    };
+    // A short way up is simply scrolled. A long page (the tour) isn't run through backwards:
+    // it dips to the background, and the top of the page is there when it lifts.
+    if (calm || scrollY < innerHeight * 2.5) return land(calm ? "instant" : "smooth");
+    if (document.querySelector(".top-veil")) return;
+    const veil = document.createElement("div");
+    veil.className = "top-veil";
+    document.body.append(veil);
+    void veil.offsetWidth; // so the fade starts from clear
+    veil.classList.add("on");
+    // The jump waits until the page is fully covered (or a moment, if the fade never reports in).
+    let jumped = false;
+    const jump = () => {
+      if (jumped) return;
+      jumped = true;
+      land("instant");
+      setTimeout(() => {
+        veil.classList.remove("on");
+        setTimeout(() => veil.remove(), 500);
+      }, 120);
+    };
+    veil.addEventListener("transitionend", jump, { once: true });
+    setTimeout(jump, 340);
   });
 }
 mountTopButton();

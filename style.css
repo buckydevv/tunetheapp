@@ -1550,3 +1550,20 @@ textarea:focus {
     transition: none;
   }
 }
+
+/* Back to top on a long page: the page dips to the background while it jumps, then lifts. */
+.top-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--void);
+  opacity: 0;
+  transition: opacity 0.22s ease-in;
+}
+.top-veil.on {
+  opacity: 1;
+}
+.top-veil:not(.on) {
+  transition: opacity 0.45s ease-out;
+  pointer-events: none;
+}
