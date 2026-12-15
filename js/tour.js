@@ -71,6 +71,29 @@ const LINES = [
   "I don't wanna be alone",
 ];
 const LDUR = 2.1;
+
+/** Home's "New from your artists": title, artist, kind, whether it's still to come, and its colours. */
+const NEW_RELEASES = [
+  ["Static Hearts", "Tess Monroe", "Album", true, "#ff4fa3", "#8d5cff"],
+  ["Night Bus Home", "Sunday Kids", "EP", false, "#22e4ff", "#3a64ff"],
+  ["Low Tide Radio", "Mika Lowe", "Single", false, "#ffd23f", "#ff8a3d"],
+  ["Second Floor", "Jonah Reyes", "Single", false, "#3dffa8", "#14b87a"],
+];
+/** The two songs in the story's poll, as indexes into SONGS, and how the vote ends up. */
+const POLL = [
+  [2, 64],
+  [4, 36],
+];
+/** Guess the Song on a story: the song (an index into SONGS), the line it gives, and what's typed. */
+const GUESS = { song: 3, line: "Streetlights counting us to sleep", typed: "backseat" };
+/** Moments friends left on Call Me Back: who, their colours, and the second. The one at 1:32 pops up. */
+const MOMENTS = [
+  ["Jay", "#ffd23f", "#ff8a3d", 41],
+  ["Hazey", "#b8ff3c", "#14b87a", 92, "🔥", "this drop"],
+  ["Ginge", "#22e4ff", "#7b2ff7", 140],
+  ["Seazy", "#7b2ff7", "#ff2e88", 171],
+];
+const MOMENT_AT = 92;
 /** When word j of an n-word line starts, in seconds into the line. */
 const wordStart = (j, n) => (j / n) * LDUR * 0.78;
 const isAdlib = (w) => w.startsWith("(") || w.endsWith(")");
@@ -116,6 +139,9 @@ function buildApp() {
       <div class="tx"><h3>Daily Mix <small>Sunday 7 Dec</small></h3><p>Your favourites, second chances and forgotten gems. Fresh every day.</p></div>
       <span class="tf-bigplay" data-k="mixPlay">${solid("play", 22)}</span>
     </div>
+    <section class="tf-newrel" data-k="newRel"><header><h3>New from your artists</h3><span>From MusicBrainz</span></header>
+      <ul>${NEW_RELEASES.map(([t, a, kind, soon, c1, c2]) => `<li><span class="art" style="--a:${c1};--b:${c2}"><span class="none">${t[0]}</span><span class="tag ${soon ? "soon" : ""}">${soon ? "Out Friday" : "New"}</span></span><b>${t}</b><small>${a} · ${kind}</small></li>`).join("")}</ul>
+    </section>
     <div class="tf-recap">
       <div class="tf-recap-head"><h3>Tune! Recap</h3><span class="tf-pill" data-k="shareRecap">${icon("expand", 13)} Share</span></div>
       <div class="tf-ptabs"><span class="on">Daily</span><span>🔒 This week <i>3 days</i></span><span>🔒 This month <i>26 days</i></span><span>🔒 This year <i>361 days</i></span></div>
@@ -244,7 +270,7 @@ function buildApp() {
   const playerbar = `<div class="tf-pb">
     <div class="tf-pb-song"><span class="art" data-k="pbCover"><span class="ph" data-k="pbPh"></span>${cover(0, "", "display:none")}</span><span class="tx"><b data-k="pbTitle">Nothing playing</b><small data-k="pbArtist">Double-click a song to play it</small></span></div>
     <div class="tf-transport"><div class="tf-btns"><span>${icon("shuffle", 18)}</span><span>${solid("prev", 18)}</span><span class="tf-playbtn" data-k="pbPlay"><span data-k="pbIcoPlay">${solid("play", 18)}</span><span data-k="pbIcoPause" style="display:none">${solid("pause", 18)}</span></span><span>${solid("next", 18)}</span><span>${icon("repeat", 18)}</span></div>
-      <div class="tf-bar"><span class="t" data-k="pbPos">0:00</span><span class="track"><span class="fill" data-k="pbFill" style="width:0%"></span></span><span class="t" data-k="pbLen">-:--</span></div></div>
+      <div class="tf-bar"><span class="t" data-k="pbPos">0:00</span><span class="track"><span class="fill" data-k="pbFill" style="width:0%"></span><span class="tf-moms" data-k="moms">${MOMENTS.map(([n, a, b, at], i) => `<span class="tf-mf" data-k="mf${i}" style="left:${((at / 212) * 100).toFixed(2)}%;--c:${a};--i:${i};background:linear-gradient(140deg,${a},${b})">${n[0]}</span>`).join("")}</span></span><span class="t" data-k="pbLen">-:--</span></div></div>
     <div class="tf-pb-right"><span>${icon("volume", 18)}</span><span class="tf-vol"><i></i></span><span>${icon("queue", 18)}</span><span class="hot" data-k="pbPanel">${icon("panel", 18)}</span><span>${icon("mini", 18)}</span><span data-k="pbLucid">${icon("fullscreen", 18)}</span></div>
   </div>`;
 
@@ -458,13 +484,35 @@ function buildApp() {
     </div></div>
   </div>`;
 
+  // ── Added for the site: a friend's story with stickers, and a moment coming in ──
+  const pr = rng(9);
+  const PIX = ["#2a0f4f", "#7b2ff7", "#ff2e88", "#22e4ff", "#ffd23f", "#0e1030", "#a46bff", "#ff8a3d"];
+  const pixels = Array.from({ length: 64 }, () => `<i style="background:${PIX[Math.floor(pr() * PIX.length)]}"></i>`).join("");
+  const storyView = `<div class="tf-sv" data-k="sv" data-kind="poll">
+    <div class="sv-poll">
+      <span class="half l"></span><span class="half r"></span>
+      ${POLL.map(([s], i) => `${cover(SONGS[s][6], `pc pc${i}`)}<b class="pn pn${i}">${SONGS[s][0]}</b>`).join("")}
+      <span class="vs">VS</span>
+    </div>
+    <div class="sv-guess" data-k="svGuess">
+      <div class="gart">${cover(SONGS[GUESS.song][6])}<span class="px">${pixels}</span><b class="q">?</b></div>
+    </div>
+    <div class="sv-bars"><i><b data-k="svBar0"></b></i><i><b data-k="svBar1"></b></i></div>
+    <div class="sv-head"><span class="tf-face sm" style="background:linear-gradient(140deg,#22e4ff,#7b2ff7)">G</span><b>Ginge</b><small>2h</small><span class="x">${icon("close", 16)}</span></div>
+    <div class="stk poll"><b class="sq">Which is better?</b>${POLL.map(([s], i) => `<span class="o o${i}" data-k="po${i}"><span class="f" data-k="pf${i}"></span><b>${SONGS[s][0]}</b><em data-k="pp${i}"></em></span>`).join("")}</div>
+    <div class="stk guess"><span class="lab">GUESS THE SONG</span><p>“${GUESS.line}”</p><span class="in"><span data-k="gIn"></span><i class="cr"></i></span><span class="ok" data-k="gOk">${icon("check", 14)} You got it</span></div>
+    <div class="sv-foot"><span>Reply to Ginge…</span>${icon("heart", 22)}${icon("send", 22)}</div>
+  </div>`;
+  const [mn, ma, mb, mat, me, mnote] = MOMENTS[1];
+  const moment = `<div class="tf-moment" data-k="moment"><span class="tf-face" style="background:linear-gradient(140deg,${ma},${mb});--c:${ma}">${mn[0]}</span><span class="tx"><span class="hd"><b>${mn}</b><span class="at">at ${mmss(mat)}</span></span><span class="note">${me} ${mnote}</span></span><span class="life"></span></div>`;
+
   // The app, as one piece. (The film's album pages and its pointer aren't used here.)
   return `<div class="tf-cam" data-k="cam"><div class="tf-app playing" data-k="app">${QDEFS}
     <span class="tf-aura"></span>
     ${titlebar}${sidebar}
     <div class="tf-main" data-k="main">${home}${songs}${artist}${party}</div>
     ${panel}${playerbar}${lucid}
-    <div class="tf-dim" data-k="dim"></div>${dialog}${rcard}${menus}${game}${pair}${phone}${reacts}
+    <div class="tf-dim" data-k="dim"></div>${dialog}${rcard}${storyView}${menus}${game}${pair}${phone}${reacts}${moment}
   </div></div>`;
 }
 
@@ -817,6 +865,17 @@ const SCENES = [
     ],
   },
   {
+    id: "stories",
+    name: "Stories",
+    a: "#22e4ff",
+    b: "#7b2ff7",
+    steps: [
+      { label: "Poll two songs", len: 0.75, view: { page: "home", story: "poll", cam: [640, 400, 1040], camM: [640, 400, 760] } },
+      { label: "Guess the song", len: 0.75, view: { page: "home", story: "guess", cam: [640, 400, 1040], camM: [640, 400, 760] } },
+      { label: "Moments", len: 0.8, view: { page: "home", moments: true, cam: [640, 400, 1280], camM: [640, 400, 1000] } },
+    ],
+  },
+  {
     id: "remote",
     name: "Remote",
     a: "#3dffa8",
@@ -1154,7 +1213,8 @@ function apply(instant) {
   if (!v.phone && opt.song) setSong(0);
 
   // Recap
-  E.homeScroll.style.transform = v.recap === 1 || v.recap === 2 ? "translateY(-330px)" : "";
+  // (Past the new releases shelf, the Recap starts further down.)
+  E.homeScroll.style.transform = v.recap === 1 || v.recap === 2 ? `translateY(${-(330 + E.newRel.offsetHeight + 22)}px)` : "";
   flag(E.rcard, v.recap >= 2);
   if (v.recap === 3) P.myRing = centre(E.myRing);
   E.rcard.style.transform = v.recap === 3 ? `translate(${(P.myRing[0] - 640).toFixed(1)}px, ${(P.myRing[1] - 392).toFixed(1)}px) scale(0.06)` : "";
@@ -1164,7 +1224,13 @@ function apply(instant) {
   E.myRing.classList.toggle("seen", v.recap !== 3);
   E.myRing.classList.toggle("fresh", v.recap === 3);
 
-  flag(E.dim, v.dlg || v.game || v.recap === 2 || v.phone === "pair");
+  // Stories: a friend's story with its sticker, then moments on the song that's playing
+  flag(E.sv, v.story);
+  if (v.story) E.sv.dataset.kind = v.story;
+  E.app.classList.toggle("moments", !!v.moments);
+  if (!v.moments) flag(E.moment, false);
+
+  flag(E.dim, v.dlg || v.game || v.recap === 2 || v.phone === "pair" || v.story);
   if (sc.id !== "party") E.rxLayer.replaceChildren();
   if (!(sc.id === "library" && S.step === 1)) setQuery("", false);
   setCam(v, instant);
@@ -1812,6 +1878,36 @@ function tickRecap(v, local) {
   if (v.recap >= 2) E.rNum.textContent = num(r.mins * EASE.out(seg(v.recap === 2 ? since : 99, 0.2, 1.3)));
 }
 
+function tickStories(v, local) {
+  if (v.story) {
+    // The story's own clock along the top: the poll is the first of two.
+    const first = v.story === "poll";
+    E.svBar0.style.width = `${first ? (seg(local, 0, 7) * 100).toFixed(1) : 100}%`;
+    E.svBar1.style.width = `${first ? 0 : (seg(local, 0, 7) * 100).toFixed(1)}%`;
+  }
+  if (v.story === "poll") {
+    // You vote for the first; the results fill in.
+    const p = EASE.out(seg(local, 1.1, 2.3));
+    E.po0.classList.toggle("mine", local >= 0.9);
+    POLL.forEach(([, pct], i) => {
+      E[`pf${i}`].style.width = `${(pct * p).toFixed(1)}%`;
+      E[`pp${i}`].textContent = local >= 1.1 ? `${Math.round(pct * p)}%` : "";
+    });
+  } else if (v.story === "guess") {
+    const typed = GUESS.typed.slice(0, Math.floor(seg(local, 0.8, 2.2) * GUESS.typed.length + 0.001));
+    if (E.gIn.textContent !== typed) E.gIn.textContent = typed;
+    E.sv.classList.toggle("got", local >= 2.6);
+  }
+  if (v.moments) {
+    // The song plays on from just before Hazey's moment; it pops up as the playhead gets there.
+    const pos = Math.min(211, MOMENT_AT - 3 + local);
+    E.pbPos.textContent = mmss(pos);
+    E.pbFill.style.width = `${((pos / 212) * 100).toFixed(2)}%`;
+    flag(E.moment, pos >= MOMENT_AT);
+    E.mf1.classList.toggle("hit", pos >= MOMENT_AT && pos < MOMENT_AT + 2.5);
+  }
+}
+
 function tick(local) {
   const sc = SCENES[S.scene];
   const v = sc.steps[S.step].view;
@@ -1848,6 +1944,7 @@ function tick(local) {
   if (sc.id === "party") tickParty(v, local);
   if (v.phone) tickRemote(v, local);
   if (v.recap) tickRecap(v, local);
+  if (sc.id === "stories") tickStories(v, local);
 }
 
 // ── The page around the app: the words, the buttons, the scroll ──
@@ -1969,6 +2066,8 @@ function mount(root) {
     lastLine = {};
     apply(instant);
     paint();
+    // With less motion the clock isn't running, so draw the step as it ends up.
+    if (reduce) tick(99);
   };
   const change = () => {
     apply();
