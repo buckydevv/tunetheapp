@@ -1567,3 +1567,344 @@ textarea:focus {
   transition: opacity 0.45s ease-out;
   pointer-events: none;
 }
+
+/* ── Footer with every page in it: wraps instead of running off a phone ── */
+footer > span:first-child {
+  margin-right: auto;
+}
+footer nav {
+  margin-left: 0;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+@media (max-width: 720px) {
+  footer nav {
+    gap: 0 20px;
+  }
+  footer nav a {
+    padding: 7px 0;
+  }
+}
+
+/* ── Reading pages: download, lyrics, parties, phone remote, what's new ── */
+.doc h1 {
+  text-wrap: balance;
+}
+.doc .lead {
+  margin: 16px 0 0;
+  font-size: clamp(17px, 2vw, 19px);
+  line-height: 1.55;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.doc h3 {
+  margin: 26px 0 4px;
+  font: 700 16.5px/1.35 var(--body);
+  color: var(--text);
+}
+.doc h3 + p {
+  margin-top: 0;
+}
+.doc a:not(.btn) {
+  color: var(--text);
+  text-decoration-color: color-mix(in oklab, var(--pink) 75%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.doc a:not(.btn):hover {
+  text-decoration-color: var(--pink);
+}
+.doc a:focus-visible,
+.doc button:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.doc .btn:focus-visible {
+  border-radius: 999px;
+}
+.doc ol {
+  padding-left: 22px;
+}
+.doc ol li + li {
+  margin-top: 8px;
+}
+.doc strong {
+  color: var(--text);
+}
+.doc kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font: 600 0.86em var(--body);
+  color: var(--text);
+  background: color-mix(in oklab, var(--text) 9%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--text) 20%, transparent);
+}
+.doc .get {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.doc .get .fine {
+  margin: 0;
+}
+.doc .note {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--midnight) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.doc .note p {
+  margin: 0;
+}
+.doc .note .row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* What's new: one block per version. */
+.doc .rel {
+  margin-top: 52px;
+}
+.doc .rel h2 {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.doc .rel time {
+  font: 500 14px var(--body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.doc .rel .headline {
+  margin: 8px 0 0;
+  font-weight: 600;
+  color: var(--text);
+}
+/* Where to go next, at the foot of a reading page. */
+.doc .next {
+  margin-top: 60px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.doc .next ul {
+  list-style: none;
+  padding: 0;
+}
+.doc .next li + li {
+  margin-top: 10px;
+}
+
+/* ── Questions and lists that open: one row each, a plus that turns into a cross ── */
+.qa {
+  border-top: 1px solid var(--line);
+}
+.qa details {
+  border-bottom: 1px solid var(--line);
+}
+.qa summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--text);
+  cursor: pointer;
+}
+.qa summary::-webkit-details-marker {
+  display: none;
+}
+.qa summary::after {
+  content: "";
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: transform 0.35s var(--ease);
+}
+.qa summary:hover::after {
+  color: var(--text);
+}
+.qa details[open] > summary::after {
+  transform: rotate(45deg);
+}
+.qa summary:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.qa details > :not(summary) {
+  margin: 0 0 18px;
+  max-width: 64ch;
+  color: color-mix(in oklab, var(--text) 76%, var(--muted));
+}
+.qa ul {
+  padding-left: 20px;
+}
+.qa li + li {
+  margin-top: 6px;
+}
+.qa a {
+  color: var(--text);
+  text-decoration-color: color-mix(in oklab, var(--pink) 75%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.doc .qa {
+  margin-top: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qa summary::after {
+    transition: none;
+  }
+}
+
+/* ── Home: the plain facts, and questions. One layout for both: the heading
+   stays beside a panel of rows that open. ── */
+.plain,
+.faq {
+  width: min(1180px, 100% - 40px);
+  margin: clamp(72px, 10vw, 140px) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: start;
+}
+.faq {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+.plain .side,
+.faq .side {
+  position: sticky;
+  top: 104px;
+}
+.plain h2,
+.faq h2 {
+  margin: 0 0 18px;
+  font: 800 clamp(2rem, 4.4vw, 3.25rem) / 1.02 var(--display);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.plain-lead {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(16.5px, 1.5vw, 18px);
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--text) 80%, var(--muted));
+  text-wrap: pretty;
+}
+.plain-lead a {
+  color: var(--text);
+  text-decoration-color: color-mix(in oklab, var(--pink) 75%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.plain h3 {
+  margin: 0 0 12px;
+  font: 700 1.0625rem/1.3 var(--display);
+  letter-spacing: -0.015em;
+}
+.panel {
+  padding: 8px clamp(18px, 2.6vw, 30px);
+  border-radius: 28px;
+  background: color-mix(in oklab, var(--midnight) 64%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.panel > h3 {
+  margin: 0;
+  padding: 20px 0 14px;
+  font: 600 13px/1.2 var(--body, inherit);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.panel .qa {
+  border-top: 0;
+}
+.panel > h3 + .qa {
+  border-top: 1px solid var(--line);
+}
+.panel .qa details:last-child {
+  border-bottom: 0;
+}
+.panel .qa summary {
+  padding: 19px 0;
+  transition: color 0.2s var(--ease);
+}
+.panel .qa summary:hover,
+.panel .qa details[open] > summary {
+  color: color-mix(in oklab, var(--pink) 55%, var(--text));
+}
+.panel .qa details[open] > summary::after {
+  color: var(--pink);
+}
+.plain-need {
+  margin-top: 28px;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: color-mix(in oklab, var(--midnight) 64%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.plain-need ul {
+  margin: 0;
+  padding-left: 18px;
+  color: color-mix(in oklab, var(--text) 76%, var(--muted));
+}
+.plain-need li + li {
+  margin-top: 8px;
+}
+.plain-need a {
+  color: var(--text);
+}
+@media (max-width: 860px) {
+  .plain,
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plain .side,
+  .faq .side {
+    position: static;
+  }
+}
+
+/* A phone-width top bar: the name, Remote, the account and Download all fit. */
+@media (max-width: 430px) {
+  .top,
+  body.home .top {
+    gap: 8px;
+  }
+  .top nav,
+  body.home .top nav {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .top nav .btn.small {
+    padding: 0 12px;
+  }
+}
+/* The narrowest phones: the icon alone stands for the name. */
+@media (max-width: 354px) {
+  .top .brand {
+    gap: 0;
+    font-size: 0;
+  }
+}
+.plain-need .fine {
+  margin: 8px 0 0;
+}
+.plain-need .fine a {
+  display: inline-block;
+  padding: 6px 0;
+}

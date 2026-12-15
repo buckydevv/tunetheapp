@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Synced lyrics for your own music files · Tune! for Windows</title>
+    <meta name="description" content="Tune! finds lyrics for the songs on your PC and lights them up as they&#x27;re sung. It reads .lrc files and tags, and can time untimed English lyrics itself." />
+    <link rel="canonical" href="https://tunetheapp.co.uk/lyrics" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tune!" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content="Synced lyrics for your own music files · Tune! for Windows" />
+    <meta property="og:description" content="Tune! finds lyrics for the songs on your PC and lights them up as they&#x27;re sung. It reads .lrc files and tags, and can time untimed English lyrics itself." />
+    <meta property="og:url" content="https://tunetheapp.co.uk/lyrics" />
+    <meta property="og:image" content="https://tunetheapp.co.uk/img/app.jpg?v=5" />
+    <meta property="og:image:width" content="1915" />
+    <meta property="og:image:height" content="1031" />
+    <meta property="og:image:alt" content="Tune! home page with the Daily Mix and today's Recap" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ff2e88" />
+    <link rel="icon" href="/img/favicon.png" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css?v=22" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="/"><img src="/img/icon.png" width="32" height="32" alt="" />Tune!</a>
+        <nav>
+          <a class="hide-sm" href="/#features">Features</a>
+          <a href="/remote">Remote</a>
+          <span data-account></span>
+          <a class="btn small" href="/download">Download</a>
+        </nav>
+      </header>
+
+      <main class="doc">
+        <h1>Synced lyrics for the music you own.</h1>
+        <p class="lead">Tune! is a free music player for Windows. Play a song from your own files and its lyrics follow along, lighting up as they're sung.</p>
+        <div class="get">
+          <a class="btn download" href="https://github.com/buckydevv/tunetheapp/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zm8.4 1.2L21 21v-8.4h-9.6zm0-15.4v7.2H21V3z" /></svg> Download for Windows</a>
+          <p class="fine">Free for Windows 10 &amp; 11. <a href="/download">What you need</a></p>
+        </div>
+
+        <h2>Where the lyrics come from</h2>
+        <p>Tune! looks in three places:</p>
+        <ul>
+          <li><strong>A .lrc file beside the song.</strong> If there's one with the same name as the song, Tune! uses it.</li>
+          <li><strong>The song file itself.</strong> Lyrics saved in the file's tags.</li>
+          <li><strong>Online.</strong> Tune! searches by the song's title and artist.</li>
+        </ul>
+        <p>When Tune! first looks a song up, your own .lrc file wins, unless its times clearly don't fit the song. Otherwise Tune! compares what's in the file with what it finds online and picks one. If you'd rather have another, open <strong>Sources</strong> on the Tools page to see every set it found and switch, or type your own.</p>
+        <p>Lyrics Tune! finds are kept inside Tune!. Your files aren't changed unless you save lyrics into one with the Song editor.</p>
+
+        <h2>Word by word</h2>
+        <p>Some lyrics arrive with a time for every word, and Tune! uses those as they are. Lyrics that arrive with no timings aren't left standing still: Tune! can listen to the song and work out when each word is sung.</p>
+        <ul>
+          <li>It runs on your PC. The song isn't sent anywhere to be timed.</li>
+          <li>It needs one more download of 148 MB, which Tune! fetches by itself soon after you first open it.</li>
+          <li>It's made for songs sung in English.</li>
+          <li>It isn't right on every song, so you can fix any line by hand.</li>
+        </ul>
+
+        <h2>Already have .lrc files?</h2>
+        <p>Put each .lrc file in the same folder as its song, with the same name: <code>Call Me Back.mp3</code> and <code>Call Me Back.lrc</code>. Tune! reads the ordinary kind with a time on each line, and the enhanced kind with a time on every word. If Tune! has already looked that song up, it won't switch by itself: open <strong>Sources</strong> on the Tools page, or right-click the lyrics, and pick your .lrc file.</p>
+
+        <h2>Fix a line yourself</h2>
+        <p>On the Tools page, press play, put the cursor on a line and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> as it's sung. That stamps the line with the player's time and moves to the next one. <strong>Words</strong> moves single words on a line, <strong>Clear times</strong> takes the times off so you can start again, and <strong>Tidy</strong> trims stray spaces and blank lines.</p>
+
+        <h2>Duets</h2>
+        <p>When a song is by more than one artist and its lyrics on Genius say who sings each part, the singers' lines light up in different colours.</p>
+
+        <h2>Full screen</h2>
+        <p>Lucid fills the screen with the lyrics, in seven styles: 3D cover, Particles, Waveform, Poster, Cut-out, Texts and Glass. Press <kbd>L</kbd> to open your lyrics in Lucid and <kbd>F</kbd> to fill the screen.</p>
+
+        <h2>Share a line</h2>
+        <p>Pick a line and Tune! makes a lyric card: a picture or a short video, sized for posts (1080 × 1350) or stories (1080 × 1920).</p>
+
+        <h2>Questions</h2>
+        <div class="qa">
+          <details>
+            <summary>Does it work for songs that aren't released anywhere?</summary>
+            <p>Yes. Type or paste the lyrics on the Tools page, then time them by hand or let Tune! time them.</p>
+          </details>
+          <details>
+            <summary>Which languages?</summary>
+            <p>Tune! shows whatever lyrics it finds or you give it. The automatic timing is made for songs sung in English.</p>
+          </details>
+          <details>
+            <summary>Does it need the internet?</summary>
+            <p>Looking lyrics up online does. Reading your own .lrc files and tags doesn't, and the timing runs on your PC once its download is done.</p>
+          </details>
+          <details>
+            <summary>What does Tune! send when it looks lyrics up?</summary>
+            <p>The song's title and artist, and for one site its length. Never the song itself. The <a href="/privacy">privacy page</a> lists where.</p>
+          </details>
+        </div>
+
+        <section class="next">
+          <h2>More about Tune!</h2>
+          <ul>
+            <li><a href="/download">Download Tune! and what you need to run it</a></li>
+            <li><a href="/listen-together">Listening Parties: your music with friends, in sync</a></li>
+            <li><a href="/phone-remote">Your PC's music library on your phone</a></li>
+            <li><a href="/whats-new">What's new in each Tune! update</a></li>
+          </ul>
+        </section>
+      </main>
+
+      <footer>
+        <span>© <span id="year">2026</span> Tune!</span>
+        <nav>
+          <a href="/download">Download</a>
+          <a href="/lyrics">Lyrics</a>
+          <a href="/listen-together">Listening Parties</a>
+          <a href="/phone-remote">Phone remote</a>
+          <a href="/whats-new">What's new</a>
+          <a href="/people">Find people</a>
+          <a href="/privacy">Privacy</a>
+          <a href="mailto:hello@tunetheapp.co.uk">Contact</a>
+        </nav>
+      </footer>
+    </div>
+    <script src="/js/get.js?v=1" defer></script>
+    <script type="module" src="/js/tune.js?v=8"></script>
+  </body>
+</html>

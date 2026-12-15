@@ -2,20 +2,69 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'sha256-vNg6JF3dXAOIeesdAkCbAJtZ7PDIe3GNikkZtX9NpI8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'sha256-RgkZHWHDaO1mnnLqD+UlHlKBcRlDGkgt/mkoRzs4MKk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tune! · play what you own</title>
-    <meta name="description" content="Tune! is a free music player for Windows for the music you own: word-by-word lyrics, a full-screen show, Listening Parties with friends, and your library on your phone." />
-    <meta property="og:title" content="Tune! · play what you own" />
-    <meta property="og:description" content="A free music player for your own music files." />
-    <meta property="og:image" content="https://tunetheapp.co.uk/img/app.jpg?v=5" />
+    <title>Tune! · Free music player for Windows with synced lyrics</title>
+    <meta name="description" content="Tune! is a free music player for Windows that plays the music files you own: MP3, FLAC and more, with synced lyrics, Listening Parties and a phone remote." />
+    <link rel="canonical" href="https://tunetheapp.co.uk/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tune!" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content="Tune! · Free music player for Windows" />
+    <meta property="og:description" content="Play the music files you own, with synced lyrics, Listening Parties with friends, and your library on your phone. Free for Windows 10 and 11." />
     <meta property="og:url" content="https://tunetheapp.co.uk/" />
+    <meta property="og:image" content="https://tunetheapp.co.uk/img/app.jpg?v=5" />
+    <meta property="og:image:width" content="1915" />
+    <meta property="og:image:height" content="1031" />
+    <meta property="og:image:alt" content="Tune! home page with the Daily Mix and today's Recap" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ff2e88" />
     <link rel="icon" href="/img/favicon.png" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://tunetheapp.co.uk/#website",
+            "url": "https://tunetheapp.co.uk/",
+            "name": "Tune!",
+            "alternateName": ["Tune! music player", "tunetheapp.co.uk"],
+            "inLanguage": "en-GB",
+            "publisher": { "@id": "https://tunetheapp.co.uk/#org" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://tunetheapp.co.uk/#org",
+            "name": "Tune!",
+            "url": "https://tunetheapp.co.uk/",
+            "logo": "https://tunetheapp.co.uk/img/icon.png",
+            "email": "hello@tunetheapp.co.uk",
+            "sameAs": ["https://github.com/buckydevv/tunetheapp"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://tunetheapp.co.uk/#app",
+            "name": "Tune!",
+            "description": "A free music player for Windows, for the music files you own, with synced lyrics, Listening Parties and a phone remote.",
+            "url": "https://tunetheapp.co.uk/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Windows 10, Windows 11",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+            "downloadUrl": "https://tunetheapp.co.uk/download",
+            "image": "https://tunetheapp.co.uk/img/icon.png",
+            "screenshot": "https://tunetheapp.co.uk/img/app.jpg",
+            "publisher": { "@id": "https://tunetheapp.co.uk/#org" }
+          }
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/style.css?v=21" />
+    <link rel="stylesheet" href="/style.css?v=22" />
     <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Playfair+Display:wght@900&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/tour.css?v=4" />
     <script type="module" src="/js/tour.js?v=4"></script>
@@ -44,14 +93,14 @@
           <span class="w"><span style="--i: 0">Play</span></span> <span class="w"><span style="--i: 1">what</span></span>
           <em><span class="w"><span style="--i: 2">you</span></span> <span class="w"><span style="--i: 3">own.</span></span></em>
         </h1>
-        <p class="lede">Music on your PC with no limits. Timed lyrics, parties with friends, a full&#8209;screen show, and your library on your phone.</p>
+        <p class="lede">A free music player for Windows, for the music you own.</p>
         <div class="cta">
           <a class="btn download" href="https://github.com/buckydevv/tunetheapp/releases/latest">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zm8.4 1.2L21 21v-8.4h-9.6zm0-15.4v7.2H21V3z" /></svg>
             Download for Windows
           </a>
         </div>
-        <p class="fine">Free for Windows 10 &amp; 11. If Windows says it "protected your PC", choose <strong>More info</strong>, then <strong>Run anyway</strong>: Tune! is new.</p>
+        <p class="fine">Free for Windows 10 &amp; 11. Needs a free account.</p>
         <a class="scroll-hint" href="#features">
           See what it does
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -70,7 +119,7 @@
             </article>
             <article class="tc" data-scene="lyrics">
               <h2>Lyrics that <em>hit every word.</em></h2>
-              <p>Found for you and timed to the beat. Duets get a colour each.</p>
+              <p>Found for you and lit up as they're sung. Duets get a colour each.</p>
               <div class="t-ui"></div>
             </article>
             <article class="tc" data-scene="lucid">
@@ -85,7 +134,7 @@
             </article>
             <article class="tc" data-scene="party">
               <h2>Same song. <em>Same second.</em></h2>
-              <p>Send a six-letter code. Up to three friends hear exactly what you hear.</p>
+              <p>Send a six-character code. Up to three friends hear exactly what you hear.</p>
               <div class="t-ui"></div>
             </article>
             <article class="tc" data-scene="remote">
@@ -111,7 +160,7 @@
             </article>
           </div>
           <div class="tour-view">
-            <div class="tf-shell"><div class="tf" data-stage aria-hidden="true"></div></div>
+            <div class="tf-shell"><div class="tf" data-stage aria-hidden="true" data-nosnippet></div></div>
           </div>
           <nav class="tour-rail" aria-label="Jump to a feature"></nav>
         </div>
@@ -181,12 +230,160 @@
               <li>M4A</li>
               <li>AAC</li>
               <li>OGG</li>
-              <li>Opus</li>
               <li>AIFF</li>
             </ul>
           </article>
         </div>
         <p class="pledge" data-rise>No subscription. No ads. <span>Your music stays on your PC.</span></p>
+      </section>
+
+      <section class="plain" aria-labelledby="plain-title">
+        <div class="side">
+          <h2 id="plain-title">The plain facts.</h2>
+          <p class="plain-lead">A free music player for Windows 10 and 11. Add your music folders and Tune! builds your library.</p>
+          <aside class="plain-need" aria-labelledby="need-title">
+            <h3 id="need-title">What you need</h3>
+            <ul>
+              <li>Windows 10 or Windows 11, 64-bit.</li>
+              <li>A 14 MB download. About 220 MB of space once it's set up.</li>
+              <li>A free Tune! account: an email address, a password and a username.</li>
+              <li>An internet connection to sign in, find lyrics, join parties, use your phone and get updates.</li>
+              <li>Music files of your own. Tune! doesn't come with any.</li>
+            </ul>
+            <p class="fine"><a href="/download">Download Tune! and how to install it</a></p>
+          </aside>
+        </div>
+        <div class="panel">
+          <h3>Everything it does</h3>
+          <div class="qa">
+              <details>
+                <summary>Your library</summary>
+                <ul>
+                  <li>Add one music folder or several. Tune! watches them, so songs you add, change or remove show up by themselves.</li>
+                  <li>Search as you type, across songs, artists and playlists.</li>
+                  <li>Playlists, folders for your playlists, and album folders you fill by dragging albums in.</li>
+                  <li>A Daily Mix of 50 songs from your own library.</li>
+                  <li>Tune! spots songs you have twice. The copy you delete goes to the Recycle Bin.</li>
+                </ul>
+              </details>
+              <details>
+                <summary>Playback</summary>
+                <ul>
+                  <li>Gapless: one song runs into the next with no silence in between.</li>
+                  <li>Beat-matched crossfade, if you'd rather they blend.</li>
+                  <li>A 10-band equalizer with 28 presets, and you can save your own.</li>
+                  <li>Speed from 0.5x to 1.5x, and pitch up or down by six semitones.</li>
+                  <li>Choose which speakers or headphones it plays through.</li>
+                  <li>Media keys, the Windows media overlay and the taskbar buttons all work. There's a mini player that stays on top, and Tune! can keep playing from the tray.</li>
+                  <li>Keyboard shortcuts you can change. Press ? to see them all.</li>
+                </ul>
+              </details>
+              <details>
+                <summary>Lyrics</summary>
+                <ul>
+                  <li>A .lrc file beside the song comes first. Otherwise Tune! uses the lyrics saved in the file or the ones it finds online, whichever match the song.</li>
+                  <li>Lyrics that arrive without timings can be timed on your PC, word by word. Tune! downloads what it needs for that (148 MB) by itself, once, and it's made for songs sung in English.</li>
+                  <li>Timing a bit off? Fix it on the Tools page: stamp each line as it's sung, or move single words.</li>
+                  <li>Lucid fills the screen with the lyrics in seven styles: 3D cover, Particles, Waveform, Poster, Cut-out, Texts and Glass.</li>
+                  <li>Lyric cards: pick a line and save a picture or a short video, sized for posts or stories.</li>
+                </ul>
+                <p><a href="/lyrics">How lyrics work in Tune!</a></p>
+              </details>
+              <details>
+                <summary>With friends</summary>
+                <ul>
+                  <li>Listening Parties: up to four people hear the same song at the same moment. Share a six-character code or an invite link.</li>
+                  <li>If a friend doesn't have the song, Tune! sends it to them for the party (files up to 50 MB) and deletes it after the party ends.</li>
+                  <li>Party chat, reactions, and a Guess the Song game.</li>
+                  <li>Profiles, followers, stories that last 24 hours, streaks and XP.</li>
+                  <li>Your song on your Discord status, if you want it there.</li>
+                </ul>
+                <p><a href="/listen-together">How Listening Parties work</a></p>
+              </details>
+              <details>
+                <summary>On your phone</summary>
+                <ul>
+                  <li>Scan the QR code in Settings and your PC's library opens in your phone's browser. Play songs on the phone, or use it as a remote for your PC.</li>
+                  <li>Songs go straight from your PC to your phone. They aren't uploaded, so Tune! needs to be running on the PC (the tray is fine).</li>
+                </ul>
+                <p><a href="/phone-remote">How the phone remote works</a></p>
+              </details>
+              <details>
+                <summary>Recap</summary>
+                <ul>
+                  <li>Your listening time, top songs and top artists for today, this week, this month and this year. The longer ones unlock as your history grows.</li>
+                  <li>Save it as a picture, or add it to your Tune! story.</li>
+                </ul>
+              </details>
+              <details>
+                <summary>Tools</summary>
+                <ul>
+                  <li>Song editor: change a song's title, artist, album, year, cover and lyrics, saved into the file.</li>
+                  <li>Key &amp; BPM, A/B compare, and Identify, which names a song from how it sounds.</li>
+                </ul>
+              </details>
+            </div>
+        </div>
+      </section>
+
+      <section class="faq" aria-labelledby="faq-title">
+        <div class="side">
+          <h2 id="faq-title">Questions.</h2>
+          <p class="plain-lead">Something else? <a href="mailto:hello@tunetheapp.co.uk">hello@tunetheapp.co.uk</a></p>
+        </div>
+        <div class="panel">
+        <div class="qa">
+          <details>
+            <summary>Is Tune! really free?</summary>
+            <p>Yes. There's no subscription, no paid version and no ads.</p>
+          </details>
+          <details>
+            <summary>Do I need an account?</summary>
+            <p>Yes. The first time you open Tune! you make a free account: an email address, a password and a username, confirmed with a code Tune! emails you. Accounts are for people aged 13 and over. The <a href="/privacy">privacy page</a> lists what's kept online and how to delete it.</p>
+          </details>
+          <details>
+            <summary>Does Tune! come with music, or play from streaming services?</summary>
+            <p>No. Tune! plays music files you already have on your PC. It doesn't stream music and it doesn't download any.</p>
+          </details>
+          <details>
+            <summary>Which files does it play?</summary>
+            <p>MP3, FLAC, WAV, M4A, AAC, OGG and AIFF. Opus and WMA files aren't supported.</p>
+          </details>
+          <details>
+            <summary>Where do the lyrics come from?</summary>
+            <p>A .lrc file beside the song comes first. Otherwise Tune! compares the lyrics saved in the file with what it finds online, by the song's title and artist, and picks one. If the file's are for a different song or version, it shows the online ones and keeps the file's as a spare. You can pick a different set for any song, or type your own.</p>
+          </details>
+          <details>
+            <summary>How does the word-by-word timing work?</summary>
+            <p>If the lyrics already have a time for each word, Tune! uses them. If they have no timings, Tune! can listen to the song on your PC and work out when each word is sung. It's made for English lyrics and it isn't right on every song, so you can correct any line by hand.</p>
+          </details>
+          <details id="your-files">
+            <summary>Is my music uploaded anywhere?</summary>
+            <p>Your song files stay on your PC, except in a Listening Party. There, a song a friend doesn't have is sent to that party so they can hear it, and deleted after the party ends. The party's Guess the Song game also sends everyone short clips of the host's songs, deleted when the game ends. Songs you play on your phone go straight from your PC to your phone.</p>
+            <p>To find lyrics, Tune! sends song titles and artist names to lyric sites. The <a href="/privacy">privacy page</a> says what else leaves your PC.</p>
+          </details>
+          <details>
+            <summary>Why does Windows say it "protected your PC"?</summary>
+            <p>Windows shows that message for apps it hasn't seen many times yet, and Tune! is new. Choose More info, then Run anyway. The installer comes from Tune!'s releases page on GitHub. After that Tune! updates itself, and it checks each update really is from Tune! before installing it.</p>
+          </details>
+          <details>
+            <summary>Does it work on Mac, Linux, Android or iPhone?</summary>
+            <p>The app is for Windows only. On a phone there's nothing to install: your PC's library opens in the phone's browser.</p>
+          </details>
+          <details>
+            <summary>How many people can be in a Listening Party?</summary>
+            <p>Four, counting you. Everyone needs Tune! on a Windows PC and their own account.</p>
+          </details>
+          <details>
+            <summary>Does Tune! change my music files?</summary>
+            <p>Only when you ask it to. Saving in the Song editor writes the new details into the file, and deleting a duplicate sends it to the Recycle Bin. Lyrics Tune! finds are kept in Tune!, not written into your files.</p>
+          </details>
+          <details>
+            <summary>How do I delete my account?</summary>
+            <p>In Tune! under Account, or on your <a href="/account">account page</a> here. Everything Tune! kept online about you is deleted with it.</p>
+          </details>
+        </div>
+      </div>
       </section>
 
       <section class="band" data-rise>
@@ -201,25 +398,18 @@
     <footer>
       <span>© <span id="year">2026</span> Tune!</span>
       <nav>
+        <a href="/download">Download</a>
+        <a href="/lyrics">Lyrics</a>
+        <a href="/listen-together">Listening Parties</a>
+        <a href="/phone-remote">Phone remote</a>
+        <a href="/whats-new">What's new</a>
         <a href="/people">Find people</a>
-        <a href="/remote">Remote</a>
         <a href="/privacy">Privacy</a>
         <a href="mailto:hello@tunetheapp.co.uk">Contact</a>
       </nav>
     </footer>
 
-    <script>
-      document.getElementById("year").textContent = new Date().getFullYear();
-      // Point the download buttons straight at the newest installer.
-      fetch("https://api.github.com/repos/buckydevv/tunetheapp/releases/latest")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((rel) => {
-          const exe = rel?.assets?.find((a) => /setup\.exe$/i.test(a.name)) ?? rel?.assets?.find((a) => /\.exe$/i.test(a.name));
-          if (!exe) return;
-          document.querySelectorAll("a.download").forEach((a) => (a.href = exe.browser_download_url));
-        })
-        .catch(() => {});
-    </script>
+    <script src="/js/get.js?v=1" defer></script>
     <script type="module" src="/js/tune.js?v=8"></script>
   </body>
 </html>
