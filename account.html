@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'sha256-VqlV/VUDkSxqDZ+RJHR/u1g+Nhz9ynl9NlrKdi4POSg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'sha256-25ip7BACWKz8qyLKeMbqtFnn5nsZFpFVnrfarjRg14M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dhawbwlaiypaddpnjaav.supabase.co; media-src 'self' blob:; connect-src 'self' https://dhawbwlaiypaddpnjaav.supabase.co wss://dhawbwlaiypaddpnjaav.supabase.co https://api.github.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Your account · Tune!</title>
@@ -163,23 +163,31 @@
               </label>
               <p class="error" role="alert"></p>
               <button class="btn wide" type="submit" data-busy="Checking…">Confirm</button>
+              <div class="captcha-box"></div>
               <button class="link" type="button" data-resend>Send a new code</button>
             </form>
           </section>`;
         $("[name=code]", out).focus();
+        mountCaptcha($(".captcha-box", out));
         wire($("form", out), async (f) => {
           await api.confirm(email, f.get("code"));
           location.href = href(NEXT);
         });
         $("[data-resend]", out).addEventListener("click", async (e) => {
+          $(".error", out).textContent = "";
+          if (!captcha.token) {
+            $(".error", out).textContent = "Wait for the check above to tick, then try again.";
+            return;
+          }
           e.target.textContent = "Sending…";
           try {
-            await api.resend(email, null);
+            await api.resend(email, captcha.token);
             e.target.textContent = "Sent. Check your inbox";
           } catch (x) {
             $(".error", out).textContent = x.message;
             e.target.textContent = "Send a new code";
           }
+          resetCaptcha();
         });
       }
 
