@@ -139,6 +139,11 @@ function buildApp() {
       <div class="tx"><h3>Daily Mix <small>Sunday 7 Dec</small></h3><p>Your favourites, second chances and forgotten gems. Fresh every day.</p></div>
       <span class="tf-bigplay" data-k="mixPlay">${solid("play", 22)}</span>
     </div>
+    <div class="tf-otd" data-k="otd">
+      <span class="pile"><span class="b b0">${cover(2)}</span><span class="b b1">${cover(4)}</span><span class="f">${cover(0)}</span><span class="stamp"><b>7</b>Dec<i>2024</i></span></span>
+      <div class="tx"><span class="eye">${icon("clock", 11)} On this day</span><h3>A year ago today you had <em>Call Me Back</em> on repeat</h3><p>9 plays of it, and 11 other songs. Hear that day again.</p></div>
+      <span class="tf-bigplay" data-k="otdPlay">${solid("play", 22)}</span>
+    </div>
     <section class="tf-newrel" data-k="newRel"><header><h3>New from your artists</h3><span>From MusicBrainz</span></header>
       <ul>${NEW_RELEASES.map(([t, a, kind, soon, c1, c2]) => `<li><span class="art" style="--a:${c1};--b:${c2}"><span class="none">${t[0]}</span><span class="tag ${soon ? "soon" : ""}">${soon ? "Out Friday" : "New"}</span></span><b>${t}</b><small>${a} · ${kind}</small></li>`).join("")}</ul>
     </section>
@@ -894,6 +899,7 @@ const SCENES = [
     a: "#ffd23f",
     b: "#ff8a3d",
     steps: [
+      { label: "On this day", len: 0.75, view: { page: "home", otd: true, cam: [600, 520, 920], camM: [588, 560, 700] } },
       { label: "Your numbers", len: 0.75, view: { page: "home", recap: 1, cam: [704, 380, 940], camM: [588, 380, 640] } },
       { label: "Share card", len: 0.7, view: { page: "home", recap: 2, cam: [640, 400, 1280], camM: [640, 392, 640] } },
       { label: "On your story", len: 0.8, view: { page: "home", recap: 3, cam: [520, 325, 1040], camM: [520, 290, 640] } },
@@ -1214,7 +1220,9 @@ function apply(instant) {
 
   // Recap
   // (Past the new releases shelf, the Recap starts further down.)
-  E.homeScroll.style.transform = v.recap === 1 || v.recap === 2 ? `translateY(${-(330 + E.newRel.offsetHeight + 22)}px)` : "";
+  E.homeScroll.style.transform = v.recap === 1 || v.recap === 2 ? `translateY(${-(330 + E.otd.offsetHeight + 18 + E.newRel.offsetHeight + 22)}px)` : "";
+  // On this day: the card lights up and its covers fan out.
+  E.otd.classList.toggle("lit", !!v.otd);
   flag(E.rcard, v.recap >= 2);
   if (v.recap === 3) P.myRing = centre(E.myRing);
   E.rcard.style.transform = v.recap === 3 ? `translate(${(P.myRing[0] - 640).toFixed(1)}px, ${(P.myRing[1] - 392).toFixed(1)}px) scale(0.06)` : "";
@@ -2139,8 +2147,9 @@ function mount(root) {
       E.dnote.innerHTML = `${icon("check", 15)} Copied and saved. Paste it into ${name}.`;
       return;
     }
-    if (k === "shareRecap") return stepOf("recap", 1);
-    if (k === "rPost") return stepOf("recap", 2);
+    if (k === "otd" || k === "otdPlay") return stepOf("recap", 0);
+    if (k === "shareRecap") return stepOf("recap", 2);
+    if (k === "rPost") return stepOf("recap", 3);
     if (k === "phHere" || k === "phDown") return stepOf("remote", 1);
     if (k === "phMini" || k === "phMiniT" || k === "phMiniA") return stepOf("remote", 2);
     if (k === "phPc") return stepOf("remote", 3);

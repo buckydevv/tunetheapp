@@ -788,6 +788,121 @@
   color: #fff;
   box-shadow: 0 12px 30px -10px var(--acc);
 }
+/* ── Home: On this day (a year ago today) ── */
+.tf-otd {
+  position: relative;
+  height: 142px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 14px 14px 14px 18px;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--acc2) 20%, transparent), transparent 60%),
+    color-mix(in oklab, var(--mid) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--tf-line);
+  transition: box-shadow 0.5s;
+}
+.tf-otd.lit {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--acc) 60%, transparent),
+    0 0 50px -12px color-mix(in oklab, var(--acc) 70%, transparent);
+}
+.tf-otd .pile {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  flex: none;
+}
+.tf-otd .b,
+.tf-otd .f {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tf-otd .cv {
+  width: 100%;
+  height: 100%;
+  font-size: 10px;
+}
+.tf-otd .b {
+  filter: saturate(0.7) brightness(0.72);
+}
+.tf-otd .b0 {
+  transform: rotate(-9deg) translate(-8px, 2px) scale(0.92);
+}
+.tf-otd .b1 {
+  transform: rotate(7deg) translate(10px, -2px) scale(0.9);
+}
+.tf-otd .f {
+  box-shadow: 0 14px 30px -14px #000;
+}
+.tf-otd.lit .b0 {
+  transform: rotate(-15deg) translate(-18px, 2px) scale(0.92);
+}
+.tf-otd.lit .b1 {
+  transform: rotate(13deg) translate(20px, -4px) scale(0.9);
+}
+.tf-otd.lit .f {
+  transform: translateY(-3px);
+}
+.tf-otd .stamp {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+  display: grid;
+  justify-items: center;
+  min-width: 42px;
+  padding: 4px 6px 5px;
+  border-radius: 8px;
+  background: #f4f1ff;
+  color: #0b0914;
+  font: 700 9px/1.1 var(--tf-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 18px -8px #000;
+  transform: rotate(4deg);
+}
+.tf-otd .stamp b {
+  font: 700 19px/1 var(--tf-display);
+}
+.tf-otd .stamp i {
+  font-style: normal;
+  opacity: 0.6;
+}
+.tf-otd .eye {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 10px var(--tf-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--acc2);
+}
+.tf-otd h3 {
+  margin: 6px 0 0;
+  max-width: 460px;
+  font: 700 20px/1.2 var(--tf-display);
+  letter-spacing: -0.4px;
+}
+.tf-otd h3 em {
+  font-style: normal;
+  color: var(--acc);
+}
+.tf-otd p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--tf-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-otd .b,
+  .tf-otd .f {
+    transition: none;
+  }
+}
 .tf-recap {
   margin-top: 18px;
   padding: 22px;
